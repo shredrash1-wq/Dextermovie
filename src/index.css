@@ -1,0 +1,277 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --dx-bg: #141414;
+  --dx-surface: #181818;
+  --dx-surface-card: #1f1f1f;
+  --dx-surface-elevated: #262626;
+  --dx-accent: #e50914;
+  --dx-accent-hover: #f40612;
+  --dx-red: #e50914;
+  --dx-red-hover: #f40612;
+  --dx-match: #46d369;
+  --dx-border: rgba(255, 255, 255, 0.14);
+  --dx-text: #ffffff;
+  --dx-text-muted: #b3b3b3;
+}
+
+:root[data-platform="prime"] {
+  --dx-bg: #00050d;
+  --dx-surface: #0f171e;
+  --dx-surface-card: #16212c;
+  --dx-surface-elevated: #1d2b39;
+  --dx-accent: #00a8e1;
+  --dx-accent-hover: #1a98ff;
+  --dx-red: #00a8e1;
+  --dx-red-hover: #1a98ff;
+}
+
+:root[data-platform="crunchyroll"] {
+  --dx-bg: #0a0908;
+  --dx-surface: #141519;
+  --dx-surface-card: #1b1d24;
+  --dx-surface-elevated: #242730;
+  --dx-accent: #f47521;
+  --dx-accent-hover: #ff8a34;
+  --dx-red: #f47521;
+  --dx-red-hover: #ff8a34;
+}
+
+:root[data-platform="sports"] {
+  --dx-bg: #060a09;
+  --dx-surface: #0c1412;
+  --dx-surface-card: #111c19;
+  --dx-surface-elevated: #182622;
+  --dx-accent: #10b981;
+  --dx-accent-hover: #34d399;
+  --dx-red: #10b981;
+  --dx-red-hover: #34d399;
+}
+
+:root[data-platform="worldchannels"] {
+  --dx-bg: #07060c;
+  --dx-surface: #100d1b;
+  --dx-surface-card: #171326;
+  --dx-surface-elevated: #201b34;
+  --dx-accent: #8b5cf6;
+  --dx-accent-hover: #a78bfa;
+  --dx-red: #8b5cf6;
+  --dx-red-hover: #a78bfa;
+}
+
+:root[data-platform="allmovies"] {
+  --dx-bg: #0f0f0f;
+  --dx-surface: #181818;
+  --dx-surface-card: #212121;
+  --dx-surface-elevated: #272727;
+  --dx-accent: #ff0000;
+  --dx-accent-hover: #ff4e45;
+  --dx-red: #ff0000;
+  --dx-red-hover: #ff4e45;
+}
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--dx-bg);
+    color: var(--dx-text);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Outfit', system-ui, sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.dx-stage-bg {
+  background-color: var(--dx-bg);
+}
+
+.dx-glass-panel {
+  background-color: var(--dx-surface);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 28px 80px -12px rgba(0, 0, 0, 0.92);
+}
+
+/* Authentic Top-10 outlined rank numerals */
+.dx-rank-stroke {
+  font-family: 'Outfit', system-ui, sans-serif;
+  -webkit-text-stroke: 3.5px #595959;
+  color: var(--dx-bg);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+}
+
+:root[data-platform="prime"] .dx-rank-stroke {
+  -webkit-text-stroke: 3.5px rgba(0, 168, 225, 0.65);
+}
+
+:root[data-platform="crunchyroll"] .dx-rank-stroke {
+  -webkit-text-stroke: 3.5px rgba(244, 117, 33, 0.72);
+}
+
+:root[data-platform="sports"] .dx-rank-stroke {
+  -webkit-text-stroke: 3.5px rgba(16, 185, 129, 0.72);
+}
+
+:root[data-platform="worldchannels"] .dx-rank-stroke {
+  -webkit-text-stroke: 3.5px rgba(139, 92, 246, 0.75);
+}
+
+:root[data-platform="allmovies"] .dx-rank-stroke {
+  -webkit-text-stroke: 3.5px rgba(255, 0, 0, 0.75);
+}
+
+@media (min-width: 1024px) {
+  .dx-rank-stroke {
+    -webkit-text-stroke: 4px #6b6b6b;
+  }
+  :root[data-platform="prime"] .dx-rank-stroke {
+    -webkit-text-stroke: 4px rgba(0, 168, 225, 0.72);
+  }
+  :root[data-platform="crunchyroll"] .dx-rank-stroke {
+    -webkit-text-stroke: 4px rgba(244, 117, 33, 0.8);
+  }
+  :root[data-platform="sports"] .dx-rank-stroke {
+    -webkit-text-stroke: 4px rgba(16, 185, 129, 0.8);
+  }
+  :root[data-platform="worldchannels"] .dx-rank-stroke {
+    -webkit-text-stroke: 4px rgba(139, 92, 246, 0.8);
+  }
+  :root[data-platform="allmovies"] .dx-rank-stroke {
+    -webkit-text-stroke: 4px rgba(255, 0, 0, 0.8);
+  }
+}
+
+/* Hover card motion */
+.nf-card {
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 240ms ease;
+}
+
+.nf-card:hover {
+  z-index: 30;
+}
+
+/* Hide scrollbars on horizontal cinema rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Clean dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--dx-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--dx-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf-card:hover {
+    transform: none;
+  }
+}
+
+@keyframes dxLetterPop {
+  0% {
+    opacity: 0;
+    filter: brightness(2) blur(6px);
+    letter-spacing: 0.12em;
+  }
+  65% {
+    opacity: 1;
+    filter: brightness(1.35) blur(0px);
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1) blur(0px);
+    letter-spacing: -0.04em;
+  }
+}
+
+@keyframes dxCrestAppear {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dxBarFill {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+@keyframes primeSmileDraw {
+  0% {
+    stroke-dashoffset: 320;
+    opacity: 0.2;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes crunchySpiralSpin {
+  0% {
+    transform: scale(0.55) rotate(-140deg);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.08) rotate(12deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.dx-intro-letter {
+  animation: dxLetterPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dx-intro-crest {
+  animation: dxCrestAppear 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dx-intro-subtitle {
+  animation: dxCrestAppear 0.7s ease 0.2s both;
+}
+
+.dx-intro-bar {
+  animation: dxBarFill 4.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.prime-smile-stroke {
+  stroke-dasharray: 320;
+  animation: primeSmileDraw 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
+}
+
+.crunchy-spiral-anim {
+  animation: crunchySpiralSpin 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+}

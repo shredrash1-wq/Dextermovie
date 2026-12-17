@@ -192,9 +192,16 @@ export default function PlayPage({ platform, activeProfile, onInspect }: PlayPag
         season: next.season ?? season,
         episode: next.episode ?? episode,
         provider: nextProvider,
+        lang: subLang,
       }),
       true,
     );
+  };
+
+  const switchNextWorkingServer = () => {
+    const idx = PLAYER_PROVIDERS.findIndex((p) => p.id === provider);
+    const nextProvider = PLAYER_PROVIDERS[(idx + 1) % PLAYER_PROVIDERS.length];
+    switchParams({ provider: nextProvider.id });
   };
 
   const saved = isFavorited(mediaType, tmdbId);
@@ -331,9 +338,19 @@ export default function PlayPage({ platform, activeProfile, onInspect }: PlayPag
 
       <div className="mt-5 rounded-[4px] border border-white/10 bg-[var(--dx-surface)] p-4 sm:p-5">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Server className="h-4 w-4 text-[var(--dx-accent)]" />
-            <span>Streaming Servers</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2 text-sm font-semibold text-white">
+              <Server className="h-4 w-4 text-[var(--dx-accent)]" />
+              <span>Streaming Servers</span>
+            </div>
+            <button
+              type="button"
+              onClick={switchNextWorkingServer}
+              className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-white/20 bg-[var(--dx-surface-card)] px-3 text-xs font-semibold text-white transition-colors hover:border-[var(--dx-accent)] hover:text-[var(--dx-accent)] cursor-pointer"
+            >
+              <RefreshCw className="h-3 w-3" />
+              <span>Try Next Server</span>
+            </button>
           </div>
 
           {mediaType === 'tv' && (

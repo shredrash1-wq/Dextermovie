@@ -211,6 +211,18 @@ export async function fetchSearchTitles(
   return vault;
 }
 
+const CLIENT_SUMMARY_CACHE = new Map<string, MediaSummary>();
+
+function rememberClientSummaries(items: MediaSummary[]) {
+  for (const item of items) {
+    if (CLIENT_SUMMARY_CACHE.size >= 3000) {
+      const firstKey = CLIENT_SUMMARY_CACHE.keys().next().value;
+      if (firstKey) CLIENT_SUMMARY_CACHE.delete(firstKey);
+    }
+    CLIENT_SUMMARY_CACHE.set(`${item.mediaType}:${item.id}`, item);
+  }
+}
+
 export async function fetchTitleDetail(
   tmdbId: number,
   mediaType: MediaType,
@@ -231,6 +243,25 @@ export async function fetchTitleDetail(
     return {
       ...vaultDetail,
       recommendations: enforcePlatformList(vaultDetail.recommendations || [], platform, kidsOnly),
+    };
+  }
+  const cachedSummary = CLIENT_SUMMARY_CACHE.get(`${mediaType}:${tmdbId}`);
+  if (cachedSummary) {
+    const recs = getAllVaultItems()
+      .filter(
+        (v) =>
+          v.id !== tmdbId &&
+          v.mediaType === mediaType &&
+          v.genreIds.some((gid) => cachedSummary.genreIds.includes(gid)),
+      )
+      .slice(0, 8);
+    return {
+      ...cachedSummary,
+      imdbId: '',
+      contentRating: mediaType === 'tv' ? 'TV-14' : 'PG-13',
+      directors: [],
+      cast: [],
+      recommendations: enforcePlatformList(recs, platform, kidsOnly),
     };
   }
   return null;
@@ -547,8 +578,10 @@ export async function fetchAllMoviesAZ(opts: {
   }>(`/api/movies/all-az?${qs.toString()}`, 12000);
 
   if (data && Array.isArray(data.results) && data.results.length > 0) {
+    const cleaned = data.results.filter((m) => m.mediaType === 'movie');
+    rememberClientSummaries(cleaned);
     return {
-      results: data.results.filter((m) => m.mediaType === 'movie'),
+      results: cleaned,
       page: Number(data.page || page),
       hasMore: Boolean(data.hasMore),
     };
@@ -563,20 +596,53 @@ export async function fetchAllMoviesAZ(opts: {
     merged.push(item);
   };
 
+  const matchesFallbackGenre = (item: MediaSummary): boolean => {
+    if (!genre || genre === 'all') return true;
+    if (genre === 'hindi') return item.language === 'hi' || item.country === 'IN';
+    if (genre === 'south') return ['ta', 'te', 'ml', 'kn'].includes(item.language);
+    if (genre === 'korean') return item.language === 'ko' || item.country === 'KR';
+    if (genre === 'anime') {
+      return item.category === 'anime' || (item.genreIds.includes(16) && (item.language === 'ja' || item.country === 'JP'));
+    }
+    if (genre === 'marvel') {
+      return Boolean(item.companyIds?.includes(420)) || /\b(avengers|spider-man|iron man|thor|deadpool|captain|guardians|doctor strange|x-men)\b/i.test(item.title);
+    }
+    if (genre === 'kids') return item.genreIds.includes(10751) || item.genreIds.includes(16);
+    if (genre === 'latest') return Number(item.year || 0) >= 2024;
+    if (genre === 'top') return Number(item.score) >= 7.2;
+    if (Number(genre) > 0) return item.genreIds.includes(Number(genre));
+    return true;
+  };
+
   try {
+    const bingrSort =
+      sort === 'newest'
+        ? 'primary_release_date.desc'
+        : sort === 'rating'
+          ? 'vote_average.desc'
+          : sort === 'az'
+            ? 'original_title.asc'
+            : 'popularity.desc';
+    const genreQuery =
+      genre === 'hindi'
+        ? '&with_original_language=hi'
+        : genre === 'korean'
+          ? '&with_original_language=ko'
+          : genre === 'south'
+            ? '&with_original_language=ta'
+            : genre === 'anime'
+              ? '&with_genres=16&with_original_language=ja'
+              : genre === 'kids'
+                ? '&with_genres=16,10751'
+                : Number(genre) > 0
+                  ? `&with_genres=${genre}`
+                  : '';
+
     const bingrUrl = q
       ? `https://api.bingr.one/api/search?q=${encodeURIComponent(q)}&page=${page}`
       : letter !== 'ALL'
         ? `https://api.bingr.one/api/search?q=${encodeURIComponent(letter === '0-9' ? '1' : letter.toLowerCase())}&page=${page}`
-        : `https://api.bingr.one/api/discover/movie?page=${page}&sort_by=${
-            sort === 'newest'
-              ? 'primary_release_date.desc'
-              : sort === 'rating'
-                ? 'vote_average.desc'
-                : sort === 'az'
-                  ? 'original_title.asc'
-                  : 'popularity.desc'
-          }${genre === 'hindi' ? '&with_original_language=hi' : Number(genre) > 0 ? `&with_genres=${genre}` : ''}`;
+        : `https://api.bingr.one/api/discover/movie?page=${page}&sort_by=${bingrSort}${genreQuery}`;
 
     const res = await fetch(bingrUrl);
     if (res.ok) {
@@ -592,7 +658,7 @@ export async function fetchAllMoviesAZ(opts: {
           if (/^[A-Z]$/.test(letter) && !up.startsWith(letter)) continue;
         }
         const genreIds: number[] = Array.isArray(raw.genre_ids) ? raw.genre_ids : [];
-        pushUnique({
+        const mapped: MediaSummary = {
           id,
           mediaType: 'movie',
           category: 'movie',
@@ -614,9 +680,12 @@ export async function fetchAllMoviesAZ(opts: {
           genres: Array.isArray(raw.genres)
             ? raw.genres.map((g: any) => (typeof g === 'string' ? g : g?.name || '')).filter(Boolean)
             : ['Movie'],
-          language: String(raw.original_language || 'en'),
+          language: String(raw.original_language || (genre === 'hindi' ? 'hi' : genre === 'korean' ? 'ko' : genre === 'south' ? 'ta' : 'en')),
           popularity: Number(raw.popularity || 60),
-        });
+        };
+        if (matchesFallbackGenre(mapped)) {
+          pushUnique(mapped);
+        }
       }
     }
   } catch {
@@ -628,8 +697,7 @@ export async function fetchAllMoviesAZ(opts: {
     if (q && !m.title.toLowerCase().includes(q.toLowerCase())) continue;
     if (letter === '0-9' && !/^[0-9]/.test(m.title.trim())) continue;
     if (/^[A-Z]$/.test(letter) && !m.title.trim().toUpperCase().startsWith(letter)) continue;
-    if (genre === 'hindi' && m.language !== 'hi' && m.country !== 'IN') continue;
-    if (Number(genre) > 0 && !m.genreIds.includes(Number(genre))) continue;
+    if (!matchesFallbackGenre(m)) continue;
     pushUnique(m);
   }
 
@@ -641,6 +709,7 @@ export async function fetchAllMoviesAZ(opts: {
     return (b.popularity || 0) - (a.popularity || 0);
   });
 
+  rememberClientSummaries(merged);
   return {
     results: merged,
     page,

@@ -302,6 +302,11 @@ export default function Navbar({ platform, activeProfile, onInspect }: NavbarPro
   const handleQuickSearch = (e: FormEvent) => {
     e.preventDefault();
     const q = quickQuery.trim();
+    if (platform === 'allmovies') {
+      navigateTo(q ? `/?q=${encodeURIComponent(q)}` : '/');
+      setSearchOpen(false);
+      return;
+    }
     if (q) {
       navigateTo(`/search?q=${encodeURIComponent(q)}`);
       setSearchOpen(false);

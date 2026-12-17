@@ -1848,6 +1848,45 @@ var GENRE_MAP = {
 };
 var VAULT_SEEDS = [
   {
+    id: 1003596,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt21357150",
+    title: "Avengers: Doomsday",
+    overview: "Earth\u2019s Mightiest Heroes, the Fantastic Four, and the X-Men confront the multiversal rise of Victor von Doom as Doctor Doom threatens to collapse all realities.",
+    poster: "https://image.tmdb.org/t/p/w500/jzPwsojjFStf5lR5Nm07w2hH56G.jpg",
+    backdrop: "https://image.tmdb.org/t/p/original/dWqNVcZ0NOK9MCNdI6qHTcuSzZ3.jpg",
+    posterTheme: "obsidian",
+    score: "8.8",
+    voteCount: 4200,
+    year: "2026",
+    releaseDate: "2026-12-18",
+    runtime: 165,
+    seasons: null,
+    episodes: null,
+    genreIds: [28, 12, 878],
+    genres: ["Action", "Adventure", "Sci-Fi"],
+    language: "en",
+    country: "US",
+    popularity: 9999,
+    revenue: 185e7,
+    companyIds: [420],
+    directorIds: [19271, 19272],
+    contentRating: "PG-13",
+    directors: [
+      { id: 19271, name: "Anthony Russo" },
+      { id: 19272, name: "Joe Russo" }
+    ],
+    cast: [
+      { id: 3223, name: "Robert Downey Jr.", character: "Victor von Doom / Doctor Doom" },
+      { id: 1253360, name: "Pedro Pascal", character: "Reed Richards / Mister Fantastic" },
+      { id: 74568, name: "Chris Hemsworth", character: "Thor" },
+      { id: 556356, name: "Vanessa Kirby", character: "Sue Storm / Invisible Woman" }
+    ],
+    collection: { id: 86311, name: "The Avengers Collection", partIds: [299534, 299536, 1003596] }
+  },
+  {
     id: 693134,
     mediaType: "movie",
     category: "movie",
@@ -4006,12 +4045,12 @@ function getHeroVaultItems(kidsOnly = false, platform = "netflix") {
     return [127532, 1429, 85937, 95479, 209867, 114410].map((id) => ALL_COMBINED_SEEDS.find((s) => s.id === id)).filter((s) => Boolean(s)).map(stripToSummary);
   }
   if (platform === "prime") {
-    return [76479, 106379, 84105, 93352, 108978, 693134].map((id) => ALL_COMBINED_SEEDS.find((s) => s.id === id)).filter((s) => Boolean(s)).map(stripToSummary);
+    return [1003596, 76479, 106379, 84105, 93352, 108978, 693134].map((id) => ALL_COMBINED_SEEDS.find((s) => s.id === id)).filter((s) => Boolean(s)).map(stripToSummary);
   }
   if (kidsOnly) {
     return ALL_COMBINED_SEEDS.filter((item) => item.isKids).slice(0, 6).map(stripToSummary);
   }
-  return [66732, 93405, 872906, 693134, 94605, 157336].map((id) => ALL_COMBINED_SEEDS.find((s) => s.id === id)).filter((s) => Boolean(s)).map(stripToSummary);
+  return [1003596, 66732, 93405, 872906, 693134, 94605, 157336].map((id) => ALL_COMBINED_SEEDS.find((s) => s.id === id)).filter((s) => Boolean(s)).map(stripToSummary);
 }
 function getVaultDetail(id, mediaType) {
   const found = ALL_COMBINED_SEEDS.find((item) => item.id === id && (!mediaType || item.mediaType === mediaType)) || ALL_COMBINED_SEEDS.find((item) => item.id === id);
@@ -4057,10 +4096,10 @@ function queryVaultDiscover(params) {
   let items = ALL_COMBINED_SEEDS.filter((item) => {
     if (!isAllowedOnPlatform(item, platformParam, kidsOnly)) return false;
     if (curatedSlug === "netflix-exclusives") {
-      return NETFLIX_EXCLUSIVE_IDS.has(item.id) || item.exclusiveOn === "netflix";
+      return item.id === 1003596 || NETFLIX_EXCLUSIVE_IDS.has(item.id) || item.exclusiveOn === "netflix";
     }
     if (curatedSlug === "prime-originals" || curatedSlug === "prime-top-series") {
-      return (PRIME_EXCLUSIVE_IDS.has(item.id) || item.exclusiveOn === "prime") && (curatedSlug !== "prime-top-series" || item.mediaType === "tv");
+      return item.id === 1003596 || (PRIME_EXCLUSIVE_IDS.has(item.id) || item.exclusiveOn === "prime") && (curatedSlug !== "prime-top-series" || item.mediaType === "tv");
     }
     if (curatedSlug === "prime-hindi-thrillers") {
       return item.language === "hi" && item.mediaType === "tv" && !NETFLIX_EXCLUSIVE_IDS.has(item.id);
@@ -4914,6 +4953,14 @@ function toScore(val) {
   if (!Number.isFinite(n) || n <= 0) return "7.5";
   return n.toFixed(1);
 }
+var LIVE_SUMMARY_CACHE = /* @__PURE__ */ new Map();
+function rememberLiveSummary(summary) {
+  if (LIVE_SUMMARY_CACHE.size >= 4e3) {
+    const firstKey = LIVE_SUMMARY_CACHE.keys().next().value;
+    if (firstKey) LIVE_SUMMARY_CACHE.delete(firstKey);
+  }
+  LIVE_SUMMARY_CACHE.set(`${summary.mediaType}:${summary.id}`, summary);
+}
 function mapTmdbItem(raw, fallbackMediaType) {
   const id = Number(raw.id);
   if (!Number.isSafeInteger(id) || id <= 0) return null;
@@ -4923,7 +4970,7 @@ function mapTmdbItem(raw, fallbackMediaType) {
   const releaseDate = String(raw.release_date || raw.first_air_date || "").trim();
   const genreIds = Array.isArray(raw.genre_ids) ? raw.genre_ids : [];
   const rawGenres = Array.isArray(raw.genres) ? raw.genres.map((g) => typeof g === "string" ? g : String(g?.name || "")).filter(Boolean) : genreIds.map((gid) => GENRE_MAP[gid]).filter(Boolean);
-  return {
+  const mapped = {
     id,
     mediaType,
     category: genreIds.includes(16) ? "anime" : mediaType,
@@ -4944,6 +4991,8 @@ function mapTmdbItem(raw, fallbackMediaType) {
     language: String(raw.original_language || "en"),
     popularity: Number(raw.popularity || raw.rating || 50)
   };
+  rememberLiveSummary(mapped);
+  return mapped;
 }
 async function fetchJsonWithTimeout(url, headers = {}, timeoutMs = 7500) {
   const controller = new AbortController();
@@ -5101,6 +5150,7 @@ var CURATED_TMDB_IDS = {
     { id: 95557, type: "tv" }
   ],
   "netflix-exclusives": [
+    { id: 1003596, type: "movie" },
     { id: 66732, type: "tv" },
     { id: 93405, type: "tv" },
     { id: 71446, type: "tv" },
@@ -5115,6 +5165,7 @@ var CURATED_TMDB_IDS = {
     { id: 725201, type: "movie" }
   ],
   "prime-top-series": [
+    { id: 1003596, type: "movie" },
     { id: 76479, type: "tv" },
     { id: 106379, type: "tv" },
     { id: 84105, type: "tv" },
@@ -5127,6 +5178,7 @@ var CURATED_TMDB_IDS = {
     { id: 73375, type: "tv" }
   ],
   "prime-originals": [
+    { id: 1003596, type: "movie" },
     { id: 76479, type: "tv" },
     { id: 106379, type: "tv" },
     { id: 108978, type: "tv" },
@@ -5213,6 +5265,7 @@ var CURATED_TMDB_IDS = {
     { id: 46738, type: "movie" }
   ],
   "marvel-mcu": [
+    { id: 1003596, type: "movie" },
     { id: 299534, type: "movie" },
     { id: 299536, type: "movie" },
     { id: 634649, type: "movie" },
@@ -5242,6 +5295,7 @@ var CURATED_TMDB_IDS = {
     { id: 92749, type: "tv" }
   ],
   "blockbuster-hits": [
+    { id: 1003596, type: "movie" },
     { id: 299534, type: "movie" },
     { id: 299536, type: "movie" },
     { id: 19995, type: "movie" },
@@ -5316,20 +5370,33 @@ async function hydrateCuratedList(items) {
   const settled = await Promise.allSettled(
     items.map((entry) => fetchBingrDetailMapped(entry.type, entry.id))
   );
-  return settled.filter((r) => r.status === "fulfilled" && Boolean(r.value)).map((r) => {
-    const {
-      imdbId: _i,
-      contentRating: _c,
-      trailerEmbedUrl: _t,
-      directors: _d,
-      cast: _ca,
-      collection: _co,
-      recommendations: _r,
-      seasonsDetail: _sd,
-      ...summary
-    } = r.value;
-    return summary;
+  const vaultLookup = new Map(
+    getAllVaultItems().map((v) => [`${v.mediaType}:${v.id}`, v])
+  );
+  const results = [];
+  items.forEach((entry, idx) => {
+    const r = settled[idx];
+    if (r?.status === "fulfilled" && r.value) {
+      const {
+        imdbId: _i,
+        contentRating: _c,
+        trailerEmbedUrl: _t,
+        directors: _d,
+        cast: _ca,
+        collection: _co,
+        recommendations: _r,
+        seasonsDetail: _sd,
+        ...summary
+      } = r.value;
+      results.push(summary);
+      return;
+    }
+    const fallback = vaultLookup.get(`${entry.type}:${entry.id}`);
+    if (fallback) {
+      results.push(fallback);
+    }
   });
+  return results;
 }
 var BINGR_MEDIA_HOSTS = /* @__PURE__ */ new Set([
   "futurefocusedentrepreneurs.site",
@@ -5470,7 +5537,14 @@ async function resolveDiscoverPayload(params) {
     if (params.get("with_companies")) tmdbParams.set("with_companies", params.get("with_companies"));
     const data = await fetchTmdbJson(`/discover/${media}`, tmdbParams);
     if (data && Array.isArray(data.results)) {
-      const list = filterIfKids(data.results.map((item) => mapTmdbItem(item, media)).filter(Boolean));
+      let list = filterIfKids(data.results.map((item) => mapTmdbItem(item, media)).filter(Boolean));
+      const curatedSlugParam2 = params.get("curatedSlug") || "";
+      if (!kidsOnly && page === 1 && media === "movie" && platform !== "crunchyroll" && (!language || language === "all" || language === "en") && (!curatedSlugParam2 || curatedSlugParam2 === "popular-movies" || curatedSlugParam2 === "action-thrillers" || curatedSlugParam2 === "scifi-fantasy-movies" || curatedSlugParam2 === "marvel-mcu" || curatedSlugParam2 === "blockbuster-hits")) {
+        const doomsday = getAllVaultItems().find((v) => v.id === 1003596);
+        if (doomsday && !list.some((item) => item.id === 1003596)) {
+          list = [doomsday, ...list];
+        }
+      }
       return {
         list,
         page: Number(data.page || 1),
@@ -5571,6 +5645,12 @@ async function resolveDiscoverPayload(params) {
           list.push(vk);
           seen.add(`${vk.mediaType}:${vk.id}`);
         }
+      }
+    }
+    if (!kidsOnly && page === 1 && media === "movie" && platform !== "crunchyroll" && (!language || language === "all" || language === "en") && (curatedSlugParam === "popular-movies" || curatedSlugParam === "action-thrillers" || curatedSlugParam === "scifi-fantasy-movies" || useTrending)) {
+      const doomsday = getAllVaultItems().find((v) => v.id === 1003596);
+      if (doomsday && !list.some((item) => item.id === 1003596)) {
+        list = [doomsday, ...list];
       }
     }
     if (list.length > 0) {
@@ -5704,20 +5784,46 @@ function createApiRouter() {
     const payload = await resolveDiscoverPayload(params);
     return res.json(payload);
   });
+  async function getCuratedMoviePool() {
+    const poolCacheKey = "allmovies:curated-pool:v2";
+    const cachedPool = getCached(poolCacheKey);
+    if (cachedPool) return cachedPool;
+    const vaultMap = /* @__PURE__ */ new Map();
+    for (const item of getAllVaultItems()) {
+      if (item.mediaType === "movie") vaultMap.set(item.id, item);
+    }
+    const missingEntries = [];
+    const seenIds = new Set(vaultMap.keys());
+    for (const list of Object.values(CURATED_TMDB_IDS)) {
+      for (const entry of list) {
+        if (entry.type !== "movie" || seenIds.has(entry.id)) continue;
+        seenIds.add(entry.id);
+        missingEntries.push(entry);
+      }
+    }
+    const hydrated = missingEntries.length > 0 ? await hydrateCuratedList(missingEntries.slice(0, 48)) : [];
+    const pool = [...vaultMap.values(), ...hydrated];
+    for (const item of pool) {
+      rememberLiveSummary(item);
+    }
+    setCached(poolCacheKey, pool, 30 * 60 * 1e3);
+    return pool;
+  }
   router.get("/movies/all-az", async (req, res) => {
     const letterRaw = String(req.query.letter || "ALL").trim().toUpperCase();
     const letter = letterRaw === "0-9" || letterRaw === "#" ? "0-9" : /^[A-Z]$/.test(letterRaw) ? letterRaw : "ALL";
-    const genreRaw = String(req.query.genre || "").trim();
+    const genreRaw = String(req.query.genre || "").trim().toLowerCase();
     const sortRaw = String(req.query.sort || "popular").trim().toLowerCase();
     const sort = sortRaw === "az" || sortRaw === "za" || sortRaw === "newest" || sortRaw === "rating" ? sortRaw : "popular";
     const q = String(req.query.q || "").trim();
     const page = Math.max(1, Math.min(250, Number(req.query.page || 1)));
-    const cacheKey = `allmovies:az:${letter}:${genreRaw}:${sort}:${q.toLowerCase()}:p${page}`;
+    const cacheKey = `allmovies:az:v2:${letter}:${genreRaw}:${sort}:${q.toLowerCase()}:p${page}`;
     const cached = getCached(cacheKey);
     if (cached) {
       return res.json(cached);
     }
-    const vaultMovies = getAllVaultItems().filter((m) => m.mediaType === "movie");
+    const vaultMovies = await getCuratedMoviePool();
+    const mcuIds = new Set(CURATED_TMDB_IDS["marvel-mcu"].map((e) => e.id));
     const seen = /* @__PURE__ */ new Set();
     const collected = [];
     const pushUnique = (item) => {
@@ -5725,6 +5831,7 @@ function createApiRouter() {
       if (!item.poster && !item.backdrop) return;
       if (seen.has(item.id)) return;
       seen.add(item.id);
+      rememberLiveSummary(item);
       collected.push(item);
     };
     const matchesLetter = (title) => {
@@ -5737,12 +5844,104 @@ function createApiRouter() {
     const matchesGenre = (item) => {
       if (!genreRaw || genreRaw === "all") return true;
       if (genreRaw === "hindi") return item.language === "hi" || item.country === "IN";
+      if (genreRaw === "south") {
+        return ["ta", "te", "ml", "kn"].includes(item.language);
+      }
+      if (genreRaw === "korean") return item.language === "ko" || item.country === "KR";
+      if (genreRaw === "anime") {
+        return item.category === "anime" || item.genreIds.includes(16) && (item.language === "ja" || item.country === "JP");
+      }
+      if (genreRaw === "marvel") {
+        return Boolean(item.companyIds?.includes(420)) || mcuIds.has(item.id) || /\b(avengers|spider-man|iron man|thor|captain america|deadpool|doctor strange|guardians|black panther|ant-man|x-men|venom|wolverine)\b/i.test(
+          item.title
+        );
+      }
+      if (genreRaw === "kids") {
+        return item.genreIds.includes(10751) || item.genreIds.includes(16);
+      }
+      if (genreRaw === "latest") {
+        return Number(item.year || 0) >= 2024;
+      }
       if (genreRaw === "top") return Number(item.score) >= 7.2;
       const gid = Number(genreRaw);
       if (Number.isFinite(gid) && gid > 0) {
         return item.genreIds.includes(gid);
       }
       return true;
+    };
+    const buildFilteredDiscoverPaths = (pg) => {
+      const bingrSort = sort === "newest" ? "primary_release_date.desc" : sort === "rating" ? "vote_average.desc" : sort === "az" ? "original_title.asc" : sort === "za" ? "original_title.desc" : "popularity.desc";
+      if (genreRaw === "south") {
+        const langs = ["ta", "te", "ml"];
+        return langs.map((lng) => ({
+          path: `/discover/movie?page=${pg}&sort_by=${bingrSort}&with_original_language=${lng}`,
+          forceLang: lng
+        }));
+      }
+      if (genreRaw === "hindi") {
+        return [
+          {
+            path: `/discover/movie?page=${pg}&sort_by=${bingrSort}&with_original_language=hi`,
+            forceLang: "hi"
+          }
+        ];
+      }
+      if (genreRaw === "korean") {
+        return [
+          {
+            path: `/discover/movie?page=${pg}&sort_by=${bingrSort}&with_original_language=ko`,
+            forceLang: "ko"
+          }
+        ];
+      }
+      if (genreRaw === "anime") {
+        return [
+          {
+            path: `/discover/movie?page=${pg}&sort_by=${bingrSort}&with_genres=16&with_original_language=ja`,
+            forceLang: "ja",
+            forceGenre: 16
+          }
+        ];
+      }
+      if (genreRaw === "marvel") {
+        return [
+          {
+            path: `/discover/movie?page=${pg}&sort_by=${bingrSort}&with_genres=28,878`,
+            forceGenre: 28
+          }
+        ];
+      }
+      if (genreRaw === "kids") {
+        return [
+          {
+            path: `/discover/movie?page=${pg}&sort_by=${bingrSort}&with_genres=16,10751`,
+            forceGenre: 10751
+          }
+        ];
+      }
+      if (genreRaw === "latest") {
+        return [
+          {
+            path: `/discover/movie?page=${pg}&sort_by=primary_release_date.desc`
+          }
+        ];
+      }
+      if (genreRaw === "top") {
+        return [
+          {
+            path: `/discover/movie?page=${pg}&sort_by=vote_average.desc&vote_count.gte=800`
+          }
+        ];
+      }
+      if (Number(genreRaw) > 0) {
+        return [
+          {
+            path: `/discover/movie?page=${pg}&sort_by=${bingrSort}&with_genres=${genreRaw}`,
+            forceGenre: Number(genreRaw)
+          }
+        ];
+      }
+      return [{ path: `/discover/movie?page=${pg}&sort_by=${bingrSort}` }];
     };
     if (page === 1) {
       for (const m of vaultMovies) {
@@ -5778,28 +5977,28 @@ function createApiRouter() {
     } else if (letter !== "ALL") {
       const lower = letter.toLowerCase();
       const letterSearchPairs = {
-        A: ["avengers", "avatar", "alien", "american", "all"],
-        B: ["batman", "black", "blade", "bad", "big"],
+        A: ["avengers", "avatar", "alien", "american", "animal"],
+        B: ["batman", "black", "blade", "bad", "bahubali"],
         C: ["captain", "crazy", "city", "conjuring", "car"],
-        D: ["dark", "deadpool", "dune", "doctor", "day"],
+        D: ["dark", "deadpool", "dune", "doctor", "dangal"],
         E: ["everything", "edge", "evil", "eternals", "escape"],
         F: ["fast", "fight", "frozen", "furiosa", "fall"],
-        G: ["guardians", "godfather", "ghost", "gladiator", "glass"],
+        G: ["guardians", "godfather", "ghost", "gladiator", "gadar"],
         H: ["harry", "hunger", "house", "heat", "her"],
         I: ["inception", "iron", "interstellar", "inside", "it"],
         J: ["john", "joker", "jurassic", "jumanji", "jawan"],
-        K: ["kill", "kung", "kingsman", "kalki", "knight"],
-        L: ["lord", "logan", "lion", "last", "love"],
+        K: ["kill", "kung", "kingsman", "kalki", "kgf"],
+        L: ["lord", "logan", "lion", "leo", "love"],
         M: ["matrix", "mission", "mad", "man", "moon"],
-        N: ["no", "night", "now", "new", "nightmare"],
+        N: ["no", "night", "now", "new", "naruto"],
         O: ["oppenheimer", "ocean", "oldboy", "one", "out"],
-        P: ["parasite", "pirates", "pulp", "planet", "pathaan"],
+        P: ["parasite", "pirates", "pulp", "pushpa", "pathaan"],
         Q: ["quiet", "quantum", "queen", "quick", "quest"],
-        R: ["resident", "rebel", "red", "rocky", "ring"],
-        S: ["spider", "star", "super", "shutter", "sonic"],
+        R: ["resident", "rebel", "red", "rocky", "rrr"],
+        S: ["spider", "star", "super", "shutter", "salaar"],
         T: ["titanic", "terminator", "top", "thor", "transformer"],
         U: ["uncharted", "underworld", "up", "unbroken", "usual"],
-        V: ["venom", "v", "valkyrie", "vice", "van"],
+        V: ["venom", "v", "vikram", "vice", "van"],
         W: ["wick", "wonder", "wolf", "world", "war"],
         X: ["x-men", "x", "xxx", "xanadu"],
         Y: ["your", "yesterday", "yes", "yellow", "young"],
@@ -5807,7 +6006,7 @@ function createApiRouter() {
       };
       const stems = letterSearchPairs[letter] || [`${lower}a`, `${lower}e`, `${lower}i`];
       const searchTokens = letter === "0-9" ? ["1917", "2012", "300", "21", "10"] : page === 1 ? stems : [stems[(page - 1) % stems.length]];
-      const fetches = [];
+      const taggedFetches = [];
       if (apiKey && letter !== "0-9") {
         const tp = new URLSearchParams({
           query: letter,
@@ -5815,33 +6014,55 @@ function createApiRouter() {
           language: "en-US",
           page: String(page)
         });
-        fetches.push(fetchTmdbJson("/search/movie", tp));
+        taggedFetches.push({ promise: fetchTmdbJson("/search/movie", tp) });
       }
       for (const tok of searchTokens) {
-        fetches.push(
-          fetchBingrJson(`/search?q=${encodeURIComponent(tok)}&page=${Math.max(1, Math.ceil(page / stems.length))}`)
-        );
+        taggedFetches.push({
+          promise: fetchBingrJson(
+            `/search?q=${encodeURIComponent(tok)}&page=${Math.max(1, Math.ceil(page / stems.length))}`
+          )
+        });
       }
-      if (page <= 3) {
-        fetches.push(fetchBingrJson(`/discover/movie?page=${page * 2 - 1}&sort_by=popularity.desc`));
-        fetches.push(fetchBingrJson(`/discover/movie?page=${page * 2}&sort_by=popularity.desc`));
+      if (page <= 4) {
+        for (const reqSpec of buildFilteredDiscoverPaths(page * 2 - 1)) {
+          taggedFetches.push({
+            promise: fetchBingrJson(reqSpec.path),
+            forceLang: reqSpec.forceLang,
+            forceGenre: reqSpec.forceGenre
+          });
+        }
+        for (const reqSpec of buildFilteredDiscoverPaths(page * 2)) {
+          taggedFetches.push({
+            promise: fetchBingrJson(reqSpec.path),
+            forceLang: reqSpec.forceLang,
+            forceGenre: reqSpec.forceGenre
+          });
+        }
       }
-      const responses = await Promise.allSettled(fetches);
+      const responses = await Promise.allSettled(taggedFetches.map((f) => f.promise));
       const secondaryMatches = [];
-      for (const r of responses) {
-        if (r.status !== "fulfilled" || !r.value?.results) continue;
+      responses.forEach((r, idx) => {
+        if (r.status !== "fulfilled" || !r.value?.results) return;
+        const meta = taggedFetches[idx];
         for (const raw of r.value.results) {
           if (raw.media_type && raw.media_type !== "movie") continue;
           if (raw.type && raw.type !== "movie") continue;
           const mapped = mapTmdbItem(raw, "movie");
-          if (!mapped || !matchesGenre(mapped)) continue;
+          if (!mapped) continue;
+          if (meta?.forceLang && (!mapped.language || mapped.language === "en")) {
+            mapped.language = meta.forceLang;
+          }
+          if (meta?.forceGenre && !mapped.genreIds.includes(meta.forceGenre)) {
+            mapped.genreIds = [...mapped.genreIds, meta.forceGenre];
+          }
+          if (!matchesGenre(mapped)) continue;
           if (matchesLetter(mapped.title)) {
             pushUnique(mapped);
           } else if (letter !== "0-9" && mapped.title.toUpperCase().split(/\s+/).some((w) => w.startsWith(letter))) {
             secondaryMatches.push(mapped);
           }
         }
-      }
+      });
       if (collected.length < 16) {
         for (const sec of secondaryMatches) {
           if (collected.length >= 28) break;
@@ -5849,59 +6070,80 @@ function createApiRouter() {
         }
       }
     } else {
-      const bingrSort = sort === "newest" ? "primary_release_date.desc" : sort === "rating" ? "vote_average.desc" : sort === "az" ? "original_title.asc" : sort === "za" ? "original_title.desc" : "popularity.desc";
       const pA = page * 2 - 1;
       const pB = page * 2;
-      const makeDiscoverPath = (pg) => {
-        const bp = new URLSearchParams({ page: String(pg), sort_by: bingrSort });
-        if (genreRaw === "hindi") bp.set("with_original_language", "hi");
-        else if (genreRaw === "top") {
-          bp.set("sort_by", "vote_average.desc");
-          bp.set("vote_count.gte", "800");
-        } else if (Number(genreRaw) > 0) {
-          bp.set("with_genres", genreRaw);
-        }
-        return `/discover/movie?${bp.toString()}`;
-      };
-      const calls = [
-        fetchBingrJson(makeDiscoverPath(pA)),
-        fetchBingrJson(makeDiscoverPath(pB))
-      ];
+      const taggedCalls = [];
+      for (const spec of [...buildFilteredDiscoverPaths(pA), ...buildFilteredDiscoverPaths(pB)]) {
+        taggedCalls.push({
+          promise: fetchBingrJson(spec.path),
+          forceLang: spec.forceLang,
+          forceGenre: spec.forceGenre
+        });
+      }
       if (page === 1 && sort === "popular" && (!genreRaw || genreRaw === "all")) {
-        calls.push(fetchBingrJson("/trending/movie"));
+        taggedCalls.push({ promise: fetchBingrJson("/trending/movie") });
+        taggedCalls.push({
+          promise: fetchBingrJson("/discover/movie?page=1&sort_by=popularity.desc&with_original_language=hi"),
+          forceLang: "hi"
+        });
+        taggedCalls.push({
+          promise: fetchBingrJson("/discover/movie?page=1&sort_by=popularity.desc&with_original_language=ko"),
+          forceLang: "ko"
+        });
+        taggedCalls.push({
+          promise: fetchBingrJson("/discover/movie?page=1&sort_by=popularity.desc&with_original_language=ta"),
+          forceLang: "ta"
+        });
+        taggedCalls.push({
+          promise: fetchBingrJson("/discover/movie?page=1&sort_by=popularity.desc&with_genres=16&with_original_language=ja"),
+          forceLang: "ja",
+          forceGenre: 16
+        });
       }
       if (apiKey) {
+        const bingrSort = sort === "newest" ? "primary_release_date.desc" : sort === "rating" ? "vote_average.desc" : sort === "az" ? "title.asc" : sort === "za" ? "title.desc" : "popularity.desc";
         const tp = new URLSearchParams({
           language: "en-US",
           include_adult: "false",
           page: String(page),
-          sort_by: bingrSort === "original_title.asc" ? "title.asc" : bingrSort
+          sort_by: bingrSort
         });
         if (genreRaw === "hindi") tp.set("with_original_language", "hi");
+        else if (genreRaw === "korean") tp.set("with_original_language", "ko");
+        else if (genreRaw === "south") tp.set("with_original_language", "ta");
+        else if (genreRaw === "anime") {
+          tp.set("with_genres", "16");
+          tp.set("with_original_language", "ja");
+        } else if (genreRaw === "kids") tp.set("with_genres", "16,10751");
         else if (Number(genreRaw) > 0) tp.set("with_genres", genreRaw);
-        calls.push(fetchTmdbJson("/discover/movie", tp));
+        taggedCalls.push({ promise: fetchTmdbJson("/discover/movie", tp) });
       }
-      const settled = await Promise.allSettled(calls);
-      for (const r of settled) {
-        if (r.status !== "fulfilled" || !r.value?.results) continue;
+      const settled = await Promise.allSettled(taggedCalls.map((c) => c.promise));
+      settled.forEach((r, idx) => {
+        if (r.status !== "fulfilled" || !r.value?.results) return;
+        const meta = taggedCalls[idx];
         for (const raw of r.value.results) {
           if (raw.media_type && raw.media_type !== "movie") continue;
           if (raw.type && raw.type !== "movie") continue;
           const mapped = mapTmdbItem(raw, "movie");
-          if (mapped && matchesGenre(mapped)) {
+          if (!mapped) continue;
+          if (meta?.forceLang && (!mapped.language || mapped.language === "en")) {
+            mapped.language = meta.forceLang;
+          }
+          if (meta?.forceGenre && !mapped.genreIds.includes(meta.forceGenre)) {
+            mapped.genreIds = [...mapped.genreIds, meta.forceGenre];
+          }
+          if (matchesGenre(mapped)) {
             pushUnique(mapped);
           }
         }
-      }
+      });
     }
     collected.sort((a, b) => {
       if (sort === "az") return a.title.localeCompare(b.title);
       if (sort === "za") return b.title.localeCompare(a.title);
       if (sort === "newest") return Number(b.year || 0) - Number(a.year || 0);
       if (sort === "rating") return Number(b.score || 0) - Number(a.score || 0);
-      if (letter !== "ALL" && !q) {
-        return (b.popularity || 0) - (a.popularity || 0);
-      }
       return (b.popularity || 0) - (a.popularity || 0);
     });
     const payload = {
@@ -5909,7 +6151,7 @@ function createApiRouter() {
       page,
       hasMore: q ? collected.length >= 10 : page < 100 && collected.length > 0,
       totalLoaded: collected.length,
-      source: "all-movies-az-live"
+      source: "all-movies-az-unified"
     };
     setCached(cacheKey, payload, 15 * 60 * 1e3);
     return res.json(payload);
@@ -5978,13 +6220,22 @@ function createApiRouter() {
     ]);
     const vaultMatch = searchVaultCatalog(q, kidsOnly, platform);
     if (bingrSearch && Array.isArray(bingrSearch.results)) {
-      const results = filterPlatform(
+      const liveResults = filterPlatform(
         bingrSearch.results.map((item) => mapTmdbItem(item, item.type === "tv" ? "tv" : "movie")).filter((m) => Boolean(m && m.poster))
       );
+      const mergedMap = /* @__PURE__ */ new Map();
+      for (const vm of vaultMatch.results) {
+        mergedMap.set(`${vm.mediaType}:${vm.id}`, vm);
+      }
+      for (const lr of liveResults) {
+        const key = `${lr.mediaType}:${lr.id}`;
+        if (!mergedMap.has(key)) mergedMap.set(key, lr);
+      }
+      const results = Array.from(mergedMap.values());
       return res.json({
         results: results.length > 0 ? results : vaultMatch.results,
         people: hydratedPeople.length > 0 ? hydratedPeople : vaultMatch.people,
-        source: results.length > 0 ? "live" : "vault"
+        source: liveResults.length > 0 ? "live" : "vault"
       });
     }
     return res.json({
@@ -6064,10 +6315,25 @@ function createApiRouter() {
       return res.json({ detail: sanitizeDetail(liveDetail), source: "live" });
     }
     const vaultDetail = getVaultDetail(id, mediaType);
-    if (!vaultDetail) {
-      return res.status(404).json({ error: "Title not found" });
+    if (vaultDetail) {
+      return res.json({ detail: sanitizeDetail(vaultDetail), source: "vault" });
     }
-    return res.json({ detail: sanitizeDetail(vaultDetail), source: "vault" });
+    const cachedSummary = LIVE_SUMMARY_CACHE.get(`${mediaType}:${id}`);
+    if (cachedSummary) {
+      const fallbackRecs = getAllVaultItems().filter(
+        (v) => v.id !== id && v.mediaType === mediaType && v.genreIds.some((gid) => cachedSummary.genreIds.includes(gid))
+      ).slice(0, 8);
+      const synthesizedDetail = {
+        ...cachedSummary,
+        imdbId: "",
+        contentRating: mediaType === "tv" ? "TV-14" : "PG-13",
+        directors: [],
+        cast: [],
+        recommendations: fallbackRecs
+      };
+      return res.json({ detail: sanitizeDetail(synthesizedDetail), source: "summary-cache" });
+    }
+    return res.status(404).json({ error: "Title not found" });
   });
   router.get("/tmdb/person/:id", async (req, res) => {
     const id = Number(req.params.id);

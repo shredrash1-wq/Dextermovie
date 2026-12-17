@@ -22,7 +22,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PosterArtwork from '../components/PosterArtwork';
 import { fetchAllMoviesAZ, type AllMoviesSortMode } from '../lib/api';
 import { openPlatformLauncher } from '../lib/platform';
-import { buildPlayUrl, navigateTo } from '../lib/router';
+import { buildPlayUrl, navigateTo, useAppLocation } from '../lib/router';
 import {
   getAllFavorites,
   getAllPlayRecords,
@@ -69,18 +69,23 @@ const ALPHABET_KEYS: string[] = [
 
 const GENRE_CHIPS: Array<{ id: string; label: string }> = [
   { id: '', label: 'All' },
+  { id: 'hindi', label: 'Bollywood / Hindi' },
+  { id: 'south', label: 'South Indian' },
+  { id: 'korean', label: 'Korean' },
+  { id: 'anime', label: 'Anime Movies' },
+  { id: 'marvel', label: 'Marvel & Heroes' },
+  { id: 'kids', label: 'Kids & Family' },
+  { id: 'latest', label: '2024–2026' },
+  { id: 'top', label: 'Top Rated' },
   { id: '28', label: 'Action' },
   { id: '878', label: 'Sci-Fi' },
   { id: '53', label: 'Thriller' },
   { id: '18', label: 'Drama' },
   { id: '35', label: 'Comedy' },
   { id: '27', label: 'Horror' },
-  { id: '16', label: 'Animation' },
-  { id: '10749', label: 'Romance' },
   { id: '80', label: 'Crime' },
   { id: '12', label: 'Adventure' },
-  { id: 'hindi', label: 'Hindi Movies' },
-  { id: 'top', label: 'Top Rated' },
+  { id: '10749', label: 'Romance' },
 ];
 
 const AVATAR_SWATCHES = [
@@ -137,18 +142,29 @@ export default function AllMoviesPage({ onInspect }: AllMoviesPageProps) {
   const [selectedLetter, setSelectedLetter] = useState<string>('ALL');
   const [selectedGenre, setSelectedGenre] = useState<string>('');
   const [sortMode, setSortMode] = useState<AllMoviesSortMode>('popular');
-  const [searchInput, setSearchInput] = useState<string>('');
-  const [activeQuery, setActiveQuery] = useState<string>('');
+  const loc = useAppLocation();
+  const initialQuery = loc.params.get('q') || '';
+  const [searchInput, setSearchInput] = useState<string>(initialQuery);
+  const [activeQuery, setActiveQuery] = useState<string>(initialQuery.trim());
 
   const [movies, setMovies] = useState<MediaSummary[]>([]);
   const [page, setPage] = useState<number>(1);
   const [hasMore, setHasMore] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadingMore, setLoadingMore] = useState<boolean>(false);
-  const [, setVaultTick] = useState<number>(0);
+  const [vaultTick, setVaultTick] = useState<number>(0);
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const requestSeqRef = useRef<number>(0);
+
+  useEffect(() => {
+    const urlQ = (loc.params.get('q') || '').trim();
+    if (urlQ) {
+      setSearchInput(urlQ);
+      setActiveQuery(urlQ);
+      setViewMode('feed');
+    }
+  }, [loc.search, loc.params]);
 
   useEffect(() => {
     return subscribeVaultUpdates(() => setVaultTick((t) => t + 1));
@@ -263,7 +279,7 @@ export default function AllMoviesPage({ onInspect }: AllMoviesPageProps) {
         language: 'en',
         popularity: 80,
       }));
-  }, [/* refreshed via vaultTick */]);
+  }, [vaultTick]);
 
   const historyMovies = useMemo<MediaSummary[]>(() => {
     return getAllPlayRecords()
@@ -288,7 +304,7 @@ export default function AllMoviesPage({ onInspect }: AllMoviesPageProps) {
         language: 'en',
         popularity: 75,
       }));
-  }, [/* refreshed via vaultTick */]);
+  }, [vaultTick]);
 
   const displayedMovies =
     viewMode === 'watchlater' ? watchLaterMovies : viewMode === 'history' ? historyMovies : movies;
@@ -437,22 +453,26 @@ export default function AllMoviesPage({ onInspect }: AllMoviesPageProps) {
             })}
           </div>
 
-          {/* Expanded Quick Genres */}
+          {/* Expanded Quick Collections & Genres */}
           {sidebarExpanded && (
             <>
               <div className="my-3 border-t border-white/10" />
               <p className="px-3 pb-1.5 text-[12px] font-bold uppercase tracking-wider text-white/50">
-                Genres
+                Collections &amp; Genres
               </p>
               <div className="space-y-0.5">
                 {[
+                  { id: 'south', label: 'South Indian' },
+                  { id: 'korean', label: 'Korean Cinema' },
+                  { id: 'anime', label: 'Anime Movies' },
+                  { id: 'marvel', label: 'Marvel & Heroes' },
+                  { id: 'kids', label: 'Kids & Family' },
                   { id: '28', label: 'Action' },
                   { id: '878', label: 'Sci-Fi' },
                   { id: '53', label: 'Thriller' },
                   { id: '27', label: 'Horror' },
                   { id: '35', label: 'Comedy' },
                   { id: '18', label: 'Drama' },
-                  { id: '16', label: 'Animation' },
                 ].map((g) => (
                   <button
                     key={g.id}
@@ -765,7 +785,13 @@ export default function AllMoviesPage({ onInspect }: AllMoviesPageProps) {
                   const genreSummary =
                     movie.language === 'hi'
                       ? `Hindi Cinema · ${movie.genres[0] || 'Movie'}`
-                      : movie.genres.slice(0, 2).join(' · ') || 'Feature Film';
+                      : ['ta', 'te', 'ml', 'kn'].includes(movie.language)
+                        ? `South Indian · ${movie.genres[0] || 'Movie'}`
+                        : movie.language === 'ko'
+                          ? `Korean Cinema · ${movie.genres[0] || 'Movie'}`
+                          : movie.language === 'ja' && movie.genreIds.includes(16)
+                            ? `Anime Feature · ${movie.genres[0] || 'Movie'}`
+                            : movie.genres.slice(0, 2).join(' · ') || 'Feature Film';
 
                   return (
                     <article key={movie.id} className="group flex flex-col">
@@ -790,7 +816,7 @@ export default function AllMoviesPage({ onInspect }: AllMoviesPageProps) {
                         {/* Hover subtle cinema scrim + quick play & bookmark buttons */}
                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
 
-                        <div className="absolute right-2 top-2 flex items-center gap-1.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100">
+                        <div className="absolute right-2 top-2 flex items-center gap-1.5 opacity-95 transition-opacity duration-200 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100">
                           <button
                             type="button"
                             onClick={(e) => {

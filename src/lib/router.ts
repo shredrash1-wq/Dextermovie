@@ -64,6 +64,7 @@ export function buildPlayUrl(input: {
   season?: number;
   episode?: number;
   provider?: PlayerProviderId;
+  lang?: string;
 }): string {
   const params = new URLSearchParams();
   params.set('tmdbId', String(input.tmdbId));
@@ -73,6 +74,7 @@ export function buildPlayUrl(input: {
   if (input.year) params.set('year', input.year);
   if (input.poster) params.set('poster', input.poster);
   if (input.score) params.set('score', input.score);
+  if (input.lang) params.set('lang', input.lang);
   if (input.mediaType === 'tv') {
     params.set('season', String(Math.max(1, input.season || 1)));
     params.set('episode', String(Math.max(1, input.episode || 1)));

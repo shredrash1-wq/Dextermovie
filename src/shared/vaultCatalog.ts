@@ -47,6 +47,46 @@ interface VaultSeed extends MediaSummary {
 
 const VAULT_SEEDS: VaultSeed[] = [
   {
+    id: 1003596,
+    mediaType: 'movie',
+    category: 'movie',
+    platforms: ['netflix', 'prime', 'allmovies'],
+    imdbId: 'tt21357150',
+    title: 'Avengers: Doomsday',
+    overview:
+      'Earth’s Mightiest Heroes, the Fantastic Four, and the X-Men confront the multiversal rise of Victor von Doom as Doctor Doom threatens to collapse all realities.',
+    poster: 'https://image.tmdb.org/t/p/w500/jzPwsojjFStf5lR5Nm07w2hH56G.jpg',
+    backdrop: 'https://image.tmdb.org/t/p/original/dWqNVcZ0NOK9MCNdI6qHTcuSzZ3.jpg',
+    posterTheme: 'obsidian',
+    score: '8.8',
+    voteCount: 4200,
+    year: '2026',
+    releaseDate: '2026-12-18',
+    runtime: 165,
+    seasons: null,
+    episodes: null,
+    genreIds: [28, 12, 878],
+    genres: ['Action', 'Adventure', 'Sci-Fi'],
+    language: 'en',
+    country: 'US',
+    popularity: 9999,
+    revenue: 1850000000,
+    companyIds: [420],
+    directorIds: [19271, 19272],
+    contentRating: 'PG-13',
+    directors: [
+      { id: 19271, name: 'Anthony Russo' },
+      { id: 19272, name: 'Joe Russo' },
+    ],
+    cast: [
+      { id: 3223, name: 'Robert Downey Jr.', character: 'Victor von Doom / Doctor Doom' },
+      { id: 1253360, name: 'Pedro Pascal', character: 'Reed Richards / Mister Fantastic' },
+      { id: 74568, name: 'Chris Hemsworth', character: 'Thor' },
+      { id: 556356, name: 'Vanessa Kirby', character: 'Sue Storm / Invisible Woman' },
+    ],
+    collection: { id: 86311, name: 'The Avengers Collection', partIds: [299534, 299536, 1003596] },
+  },
+  {
     id: 693134,
     mediaType: 'movie',
     category: 'movie',
@@ -2170,7 +2210,7 @@ export function getHeroVaultItems(
       .map(stripToSummary);
   }
   if (platform === 'prime') {
-    return [76479, 106379, 84105, 93352, 108978, 693134]
+    return [1003596, 76479, 106379, 84105, 93352, 108978, 693134]
       .map((id) => ALL_COMBINED_SEEDS.find((s) => s.id === id))
       .filter((s): s is VaultSeed => Boolean(s))
       .map(stripToSummary);
@@ -2180,7 +2220,7 @@ export function getHeroVaultItems(
       .slice(0, 6)
       .map(stripToSummary);
   }
-  return [66732, 93405, 872906, 693134, 94605, 157336]
+  return [1003596, 66732, 93405, 872906, 693134, 94605, 157336]
     .map((id) => ALL_COMBINED_SEEDS.find((s) => s.id === id))
     .filter((s): s is VaultSeed => Boolean(s))
     .map(stripToSummary);
@@ -2258,10 +2298,14 @@ export function queryVaultDiscover(params: URLSearchParams): {
     if (!isAllowedOnPlatform(item, platformParam, kidsOnly)) return false;
 
     if (curatedSlug === 'netflix-exclusives') {
-      return NETFLIX_EXCLUSIVE_IDS.has(item.id) || item.exclusiveOn === 'netflix';
+      return item.id === 1003596 || NETFLIX_EXCLUSIVE_IDS.has(item.id) || item.exclusiveOn === 'netflix';
     }
     if (curatedSlug === 'prime-originals' || curatedSlug === 'prime-top-series') {
-      return (PRIME_EXCLUSIVE_IDS.has(item.id) || item.exclusiveOn === 'prime') && (curatedSlug !== 'prime-top-series' || item.mediaType === 'tv');
+      return (
+        item.id === 1003596 ||
+        ((PRIME_EXCLUSIVE_IDS.has(item.id) || item.exclusiveOn === 'prime') &&
+          (curatedSlug !== 'prime-top-series' || item.mediaType === 'tv'))
+      );
     }
     if (curatedSlug === 'prime-hindi-thrillers') {
       return item.language === 'hi' && item.mediaType === 'tv' && !NETFLIX_EXCLUSIVE_IDS.has(item.id);

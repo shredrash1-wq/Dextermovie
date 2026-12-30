@@ -2,73 +2,37 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --dx-bg: #141414;
-  --dx-surface: #181818;
-  --dx-surface-card: #1f1f1f;
-  --dx-surface-elevated: #262626;
-  --dx-accent: #e50914;
-  --dx-accent-hover: #f40612;
-  --dx-red: #e50914;
-  --dx-red-hover: #f40612;
-  --dx-match: #46d369;
-  --dx-border: rgba(255, 255, 255, 0.14);
-  --dx-text: #ffffff;
-  --dx-text-muted: #b3b3b3;
+  --dx-bg: #0b0a0e;
+  --dx-surface: #141218;
+  --dx-surface-card: #1d1a22;
+  --dx-surface-elevated: #26222c;
+  --dx-accent: #f5a623;
+  --dx-accent-hover: #ffb84d;
+  --dx-red: #f5a623;
+  --dx-red-hover: #ffb84d;
+  --dx-match: #f5a623;
+  --dx-border: rgba(248, 245, 239, 0.11);
+  --dx-text: #f8f5ef;
+  --dx-text-muted: #a8a196;
 }
 
-:root[data-platform="prime"] {
-  --dx-bg: #00050d;
-  --dx-surface: #0f171e;
-  --dx-surface-card: #16212c;
-  --dx-surface-elevated: #1d2b39;
-  --dx-accent: #00a8e1;
-  --dx-accent-hover: #1a98ff;
-  --dx-red: #00a8e1;
-  --dx-red-hover: #1a98ff;
-}
-
-:root[data-platform="crunchyroll"] {
-  --dx-bg: #0a0908;
-  --dx-surface: #141519;
-  --dx-surface-card: #1b1d24;
-  --dx-surface-elevated: #242730;
-  --dx-accent: #f47521;
-  --dx-accent-hover: #ff8a34;
-  --dx-red: #f47521;
-  --dx-red-hover: #ff8a34;
-}
-
-:root[data-platform="sports"] {
-  --dx-bg: #060a09;
-  --dx-surface: #0c1412;
-  --dx-surface-card: #111c19;
-  --dx-surface-elevated: #182622;
-  --dx-accent: #10b981;
-  --dx-accent-hover: #34d399;
-  --dx-red: #10b981;
-  --dx-red-hover: #34d399;
-}
-
+:root[data-platform="allmovies"],
+:root[data-platform="netflix"],
+:root[data-platform="prime"],
+:root[data-platform="crunchyroll"],
+:root[data-platform="sports"],
 :root[data-platform="worldchannels"] {
-  --dx-bg: #07060c;
-  --dx-surface: #100d1b;
-  --dx-surface-card: #171326;
-  --dx-surface-elevated: #201b34;
-  --dx-accent: #8b5cf6;
-  --dx-accent-hover: #a78bfa;
-  --dx-red: #8b5cf6;
-  --dx-red-hover: #a78bfa;
-}
-
-:root[data-platform="allmovies"] {
-  --dx-bg: #0f0f0f;
-  --dx-surface: #181818;
-  --dx-surface-card: #212121;
-  --dx-surface-elevated: #272727;
-  --dx-accent: #ff0000;
-  --dx-accent-hover: #ff4e45;
-  --dx-red: #ff0000;
-  --dx-red-hover: #ff4e45;
+  --dx-bg: #0b0a0e;
+  --dx-surface: #141218;
+  --dx-surface-card: #1d1a22;
+  --dx-surface-elevated: #26222c;
+  --dx-accent: #f5a623;
+  --dx-accent-hover: #ffb84d;
+  --dx-red: #f5a623;
+  --dx-red-hover: #ffb84d;
+  --dx-border: rgba(248, 245, 239, 0.11);
+  --dx-text: #f8f5ef;
+  --dx-text-muted: #a8a196;
 }
 
 @layer base {
@@ -80,7 +44,8 @@
   }
 
   h1, h2, h3, .font-display {
-    font-family: 'Outfit', system-ui, sans-serif;
+    font-family: 'Fraunces', Georgia, serif;
+    font-optical-sizing: auto;
   }
 
   .font-mono-num {
@@ -91,60 +56,38 @@
 
 .dx-stage-bg {
   background-color: var(--dx-bg);
+  color: var(--dx-text);
 }
 
 .dx-glass-panel {
   background-color: var(--dx-surface);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(248, 245, 239, 0.1);
   box-shadow: 0 28px 80px -12px rgba(0, 0, 0, 0.92);
 }
 
-/* Authentic Top-10 outlined rank numerals */
 .dx-rank-stroke {
-  font-family: 'Outfit', system-ui, sans-serif;
-  -webkit-text-stroke: 3.5px #595959;
+  font-family: 'Fraunces', Georgia, serif;
+  -webkit-text-stroke: 3px rgba(245, 166, 35, 0.65);
   color: var(--dx-bg);
   text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
 }
 
-:root[data-platform="prime"] .dx-rank-stroke {
-  -webkit-text-stroke: 3.5px rgba(0, 168, 225, 0.65);
-}
-
-:root[data-platform="crunchyroll"] .dx-rank-stroke {
-  -webkit-text-stroke: 3.5px rgba(244, 117, 33, 0.72);
-}
-
-:root[data-platform="sports"] .dx-rank-stroke {
-  -webkit-text-stroke: 3.5px rgba(16, 185, 129, 0.72);
-}
-
-:root[data-platform="worldchannels"] .dx-rank-stroke {
-  -webkit-text-stroke: 3.5px rgba(139, 92, 246, 0.75);
-}
-
+:root[data-platform="prime"] .dx-rank-stroke,
+:root[data-platform="crunchyroll"] .dx-rank-stroke,
+:root[data-platform="sports"] .dx-rank-stroke,
+:root[data-platform="worldchannels"] .dx-rank-stroke,
 :root[data-platform="allmovies"] .dx-rank-stroke {
-  -webkit-text-stroke: 3.5px rgba(255, 0, 0, 0.75);
+  -webkit-text-stroke: 3px rgba(245, 166, 35, 0.65);
 }
 
 @media (min-width: 1024px) {
-  .dx-rank-stroke {
-    -webkit-text-stroke: 4px #6b6b6b;
-  }
-  :root[data-platform="prime"] .dx-rank-stroke {
-    -webkit-text-stroke: 4px rgba(0, 168, 225, 0.72);
-  }
-  :root[data-platform="crunchyroll"] .dx-rank-stroke {
-    -webkit-text-stroke: 4px rgba(244, 117, 33, 0.8);
-  }
-  :root[data-platform="sports"] .dx-rank-stroke {
-    -webkit-text-stroke: 4px rgba(16, 185, 129, 0.8);
-  }
-  :root[data-platform="worldchannels"] .dx-rank-stroke {
-    -webkit-text-stroke: 4px rgba(139, 92, 246, 0.8);
-  }
+  .dx-rank-stroke,
+  :root[data-platform="prime"] .dx-rank-stroke,
+  :root[data-platform="crunchyroll"] .dx-rank-stroke,
+  :root[data-platform="sports"] .dx-rank-stroke,
+  :root[data-platform="worldchannels"] .dx-rank-stroke,
   :root[data-platform="allmovies"] .dx-rank-stroke {
-    -webkit-text-stroke: 4px rgba(255, 0, 0, 0.8);
+    -webkit-text-stroke: 3.5px rgba(245, 166, 35, 0.72);
   }
 }
 

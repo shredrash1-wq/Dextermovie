@@ -32,10 +32,8 @@ export default function DetailModal({
   const [loading, setLoading] = useState(false);
   const [showTrailer, setShowTrailer] = useState(false);
   const [selectedSeasonIdx, setSelectedSeasonIdx] = useState(0);
-  const [, setTick] = useState(0);
-
-  const isPrime = platform === 'prime';
-  const isCrunchy = platform === 'crunchyroll';
+  const [tick, setTick] = useState(0);
+  void tick;
 
   useEffect(() => {
     return subscribeVaultUpdates(() => setTick((t) => t + 1));
@@ -177,16 +175,10 @@ export default function DetailModal({
                           }),
                         );
                       }}
-                      className={`inline-flex h-10 items-center gap-2 px-6 text-sm font-bold transition-colors cursor-pointer ${
-                        isPrime
-                          ? 'rounded-lg bg-[#00A8E1] text-white hover:bg-[#1A98FF]'
-                          : isCrunchy
-                            ? 'rounded-[2px] bg-[#F47521] text-black hover:bg-[#FF8A34]'
-                            : 'rounded-[4px] bg-white text-black hover:bg-neutral-200'
-                      }`}
+                      className="inline-flex h-10 items-center gap-2 rounded-full bg-[#F5A623] px-6 text-sm font-bold text-[#0B0A0E] transition-colors hover:bg-[#FFB84D] cursor-pointer"
                     >
                       <Play className="h-4 w-4 fill-current" />
-                      <span>{isCrunchy ? 'Watch Anime' : isPrime ? 'Watch with Prime' : 'Play'}</span>
+                      <span>Watch Now</span>
                     </button>
 
                     <button
@@ -270,26 +262,18 @@ export default function DetailModal({
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
             <div className="md:col-span-8">
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                {isPrime ? (
-                  <span className="font-bold text-[#00A8E1]">✓ Included with Prime</span>
-                ) : isCrunchy ? (
-                  <span className="font-bold text-[#F47521]">Sub | Dub · ★ {active.score || '8.5'}</span>
-                ) : (
-                  <span className="font-bold text-[#46d369]">{matchPercent}% Match</span>
-                )}
-                <span className="text-[#bcbcbc]">{active.year}</span>
-                <span className="border border-white/40 px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white">
-                  {active.contentRating}
-                </span>
-                {active.runtime ? <span className="text-[#bcbcbc]">{active.runtime}m</span> : null}
+              <div className="flex flex-wrap items-center gap-2.5 text-sm font-mono-num">
+                <span className="font-semibold text-[#F5A623]">★ {active.score || '8.0'}</span>
+                <span className="text-[#A8A196]">· {active.year}</span>
+                {active.runtime ? <span className="text-[#A8A196]">· {active.runtime}m</span> : null}
+                <span className="text-[#A8A196]">· {active.contentRating}</span>
                 {active.seasons ? (
-                  <span className="text-[#bcbcbc]">
-                    {active.seasons} Season{active.seasons > 1 ? 's' : ''}
+                  <span className="text-[#A8A196]">
+                    · {active.seasons} Season{active.seasons > 1 ? 's' : ''}
                   </span>
                 ) : null}
-                <span className="rounded-[2px] border border-white/40 px-1 text-[10px] font-bold text-[#bcbcbc]">
-                  HD
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#F5A623]">
+                  · HD
                 </span>
               </div>
 
@@ -475,22 +459,13 @@ export default function DetailModal({
                       <div className="p-3.5">
                         <div className="flex items-center justify-between gap-2">
                           <div>
-                            <span
-                              className={`text-xs font-bold ${
-                                isPrime
-                                  ? 'text-[#00A8E1]'
-                                  : isCrunchy
-                                    ? 'text-[#F47521]'
-                                    : 'text-[#46d369]'
-                              }`}
-                            >
-                              {isPrime || isCrunchy ? `★ ${rec.score || '8.2'}` : `${recMatch}% Match`}
+                            <span className="font-mono-num text-xs font-semibold text-[#F5A623]">
+                              ★ {rec.score || '8.0'}
                             </span>
-                            <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#bcbcbc]">
-                              <span className="border border-white/35 px-1 py-0 text-[9px] font-semibold">
-                                {rec.isKids || isKidsMode ? 'U/A 7+' : 'U/A 16+'}
-                              </span>
+                            <div className="mt-0.5 flex items-center gap-1.5 font-mono-num text-[11px] text-[#A8A196]">
                               <span>{rec.year}</span>
+                              <span>·</span>
+                              <span>{rec.language === 'hi' ? 'Hindi' : rec.language === 'ne' ? 'Nepali' : 'Cinema'}</span>
                             </div>
                           </div>
 

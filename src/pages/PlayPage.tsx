@@ -62,7 +62,7 @@ export default function PlayPage({ platform, activeProfile, onInspect }: PlayPag
       tmdbId,
       season,
       episode,
-      accentColor: 'e50914',
+      accentColor: 'f5a623',
       subtitleLang: subLang,
     }),
   );
@@ -88,7 +88,7 @@ export default function PlayPage({ platform, activeProfile, onInspect }: PlayPag
         tmdbId,
         season,
         episode,
-        accentColor: 'e50914',
+        accentColor: 'f5a623',
         subtitleLang: subLang,
       }),
     );
@@ -103,6 +103,8 @@ export default function PlayPage({ platform, activeProfile, onInspect }: PlayPag
           if (!loc.params.get('lang')) {
             if (data.language === 'hi') {
               setSubLang('hi');
+            } else if (data.language === 'ne') {
+              setSubLang('ne');
             } else {
               setSubLang('en');
             }
@@ -236,21 +238,22 @@ export default function PlayPage({ platform, activeProfile, onInspect }: PlayPag
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <div className="flex items-center gap-1.5 rounded-[4px] border border-white/20 bg-[var(--dx-surface)] px-3 h-10 text-xs font-semibold text-white">
-            <Languages className="h-3.5 w-3.5 text-[#E50914]" />
+          <div className="flex items-center gap-1.5 rounded-md border border-[#F8F5EF]/15 bg-[#141218] px-3 h-10 text-xs font-semibold text-[#F8F5EF]">
+            <Languages className="h-3.5 w-3.5 text-[#F5A623]" />
             <select
               value={subLang}
               onChange={(e) => setSubLang(e.target.value)}
               aria-label="Audio & Subtitle Language"
-              className="bg-transparent text-xs font-semibold text-white outline-none cursor-pointer"
+              className="bg-transparent text-xs font-semibold text-[#F8F5EF] outline-none cursor-pointer"
             >
-              <option value="en" className="bg-[#181818] text-white">English (EN)</option>
-              <option value="hi" className="bg-[#181818] text-white">Hindi (HI)</option>
-              <option value="es" className="bg-[#181818] text-white">Spanish (ES)</option>
-              <option value="fr" className="bg-[#181818] text-white">French (FR)</option>
-              <option value="ar" className="bg-[#181818] text-white">Arabic (AR)</option>
-              <option value="ta" className="bg-[#181818] text-white">Tamil (TA)</option>
-              <option value="te" className="bg-[#181818] text-white">Telugu (TE)</option>
+              <option value="en" className="bg-[#141218] text-[#F8F5EF]">English (EN)</option>
+              <option value="hi" className="bg-[#141218] text-[#F8F5EF]">Hindi (HI)</option>
+              <option value="ne" className="bg-[#141218] text-[#F8F5EF]">Nepali (NE)</option>
+              <option value="es" className="bg-[#141218] text-[#F8F5EF]">Spanish (ES)</option>
+              <option value="fr" className="bg-[#141218] text-[#F8F5EF]">French (FR)</option>
+              <option value="ar" className="bg-[#141218] text-[#F8F5EF]">Arabic (AR)</option>
+              <option value="ta" className="bg-[#141218] text-[#F8F5EF]">Tamil (TA)</option>
+              <option value="te" className="bg-[#141218] text-[#F8F5EF]">Telugu (TE)</option>
             </select>
           </div>
 

@@ -3,25 +3,26 @@ import {
   Check,
   ChevronRight,
   Clock,
-  Compass,
   Film,
-  Flame,
   History,
-  Home,
   Info,
-  Languages,
-  Menu,
-  MoreVertical,
+  LayoutGrid,
   Play,
+  Plus,
+  RectangleHorizontal,
   Search,
   Sparkles,
-  Star,
+  Tv,
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PosterArtwork from '../components/PosterArtwork';
-import { fetchAllMoviesAZ, type AllMoviesSortMode } from '../lib/api';
-import { openPlatformLauncher } from '../lib/platform';
+import {
+  fetchAllMoviesAZ,
+  type AllMediaTypeFilter,
+  type AllMoviesEraFilter,
+  type AllMoviesSortMode,
+} from '../lib/api';
 import { buildPlayUrl, navigateTo, useAppLocation } from '../lib/router';
 import {
   getAllFavorites,
@@ -31,6 +32,7 @@ import {
   toggleFavorite,
 } from '../lib/vaultStorage';
 import type { MediaSummary } from '../shared/types';
+import { getAllVaultItems } from '../shared/vaultCatalog';
 
 interface AllMoviesPageProps {
   onInspect: (item: MediaSummary) => void;
@@ -67,136 +69,363 @@ const ALPHABET_KEYS: string[] = [
   'Z',
 ];
 
-const GENRE_CHIPS: Array<{ id: string; label: string }> = [
-  { id: '', label: 'All' },
-  { id: 'hindi', label: 'Bollywood / Hindi' },
+const LANGUAGE_TABS: Array<{ id: string; label: string }> = [
+  { id: '', label: 'All Languages' },
+  { id: 'hindi', label: 'Hindi' },
+  { id: 'nepali', label: 'Nepali' },
+  { id: 'english', label: 'English' },
+  { id: 'world', label: 'World' },
   { id: 'south', label: 'South Indian' },
   { id: 'korean', label: 'Korean' },
-  { id: 'anime', label: 'Anime Movies' },
-  { id: 'marvel', label: 'Marvel & Heroes' },
-  { id: 'kids', label: 'Kids & Family' },
-  { id: 'latest', label: '2024–2026' },
-  { id: 'top', label: 'Top Rated' },
-  { id: '28', label: 'Action' },
-  { id: '878', label: 'Sci-Fi' },
-  { id: '53', label: 'Thriller' },
-  { id: '18', label: 'Drama' },
-  { id: '35', label: 'Comedy' },
-  { id: '27', label: 'Horror' },
-  { id: '80', label: 'Crime' },
-  { id: '12', label: 'Adventure' },
-  { id: '10749', label: 'Romance' },
+  { id: 'japanese', label: 'Japanese' },
+  { id: 'anime', label: 'Anime' },
+  { id: 'spanish', label: 'Spanish' },
+  { id: 'french', label: 'French' },
+  { id: 'german', label: 'German' },
+  { id: 'chinese', label: 'Chinese' },
+  { id: 'turkish', label: 'Turkish' },
+  { id: 'italian', label: 'Italian' },
+  { id: 'portuguese', label: 'Portuguese' },
+  { id: 'arabic', label: 'Arabic' },
+  { id: 'russian', label: 'Russian' },
+  { id: 'thai', label: 'Thai' },
+  { id: 'indonesian', label: 'Indonesian' },
+  { id: 'marvel', label: 'Marvel' },
 ];
 
-const AVATAR_SWATCHES = [
-  'bg-[#991B1B] text-white',
-  'bg-[#1E40AF] text-white',
-  'bg-[#065F46] text-white',
-  'bg-[#6B21A8] text-white',
-  'bg-[#9A3412] text-white',
-  'bg-[#3F3F46] text-white',
-  'bg-[#0F766E] text-white',
+const ERA_OPTIONS: Array<{ id: AllMoviesEraFilter; label: string }> = [
+  { id: 'all', label: 'All Eras' },
+  { id: '2024-2026', label: 'Latest · 2024–2026' },
+  { id: '2010-2023', label: '2010–2023' },
+  { id: '2000-2009', label: '2000–2009' },
+  { id: 'classic', label: 'Classics (<2000)' },
 ];
 
-function formatDurationLabel(movie: MediaSummary): string {
-  if (movie.runtime && movie.runtime > 0) {
-    const hrs = Math.floor(movie.runtime / 60);
-    const mins = movie.runtime % 60;
-    return hrs > 0 ? `${hrs}h ${String(mins).padStart(2, '0')}m` : `${mins}m`;
-  }
-  return movie.year && movie.year !== 'N/A' ? `${movie.year} · HD` : 'HD';
+const FLAGSHIP_HERO_IDS = [656908, 1145110, 969681, 1003596, 93405, 71446];
+const TRENDING_IDS = [656908, 1145110, 969681, 1003596, 93405, 71446, 857598, 9000101, 693134, 872585];
+
+const LANG_LABELS: Record<string, string> = {
+  hi: 'Hindi',
+  ne: 'Nepali',
+  en: 'English',
+  ko: 'Korean',
+  ja: 'Japanese',
+  es: 'Spanish',
+  fr: 'French',
+  de: 'German',
+  zh: 'Chinese',
+  tr: 'Turkish',
+  it: 'Italian',
+  pt: 'Portuguese',
+  ar: 'Arabic',
+  ru: 'Russian',
+  th: 'Thai',
+  id: 'Indonesian',
+  ta: 'Tamil',
+  te: 'Telugu',
+  ml: 'Malayalam',
+  kn: 'Kannada',
+};
+
+function formatLanguageLabel(lang?: string): string {
+  return (lang && LANG_LABELS[lang]) || (lang ? lang.toUpperCase() : 'World');
 }
 
-function getChannelAvatarSwatch(title: string): string {
-  let hash = 0;
-  for (let i = 0; i < title.length; i++) {
-    hash = (hash * 31 + title.charCodeAt(i)) | 0;
-  }
-  return AVATAR_SWATCHES[Math.abs(hash) % AVATAR_SWATCHES.length];
+function formatRuntime(runtime?: number | null): string {
+  if (!runtime || runtime <= 0) return '';
+  const h = Math.floor(runtime / 60);
+  const m = runtime % 60;
+  return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`;
 }
 
-function YouTubeSkeletonCard() {
+function getPlayLang(item: MediaSummary): string {
+  if (item.language === 'hi') return 'hi';
+  if (item.language === 'ne') return 'ne';
+  return 'en';
+}
+
+function CardSkeleton({ cardStyle }: { cardStyle: 'banner' | 'poster' }) {
   return (
     <div className="flex flex-col">
-      <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#222222] animate-pulse">
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/[0.04] to-transparent" />
-      </div>
-      <div className="mt-3 flex items-start gap-3">
-        <div className="h-9 w-9 shrink-0 rounded-full bg-[#242424] animate-pulse" />
-        <div className="flex-1 space-y-2 pt-0.5">
-          <div className="h-4 w-[88%] rounded bg-[#242424] animate-pulse" />
-          <div className="h-3.5 w-[56%] rounded bg-[#202020] animate-pulse" />
-        </div>
-      </div>
+      <div
+        className={`w-full animate-pulse rounded-xl bg-[#1D1A22] ${
+          cardStyle === 'banner' ? 'aspect-video' : 'aspect-[2/3]'
+        }`}
+      />
+      <div className="mt-2.5 h-3.5 w-[80%] animate-pulse rounded bg-[#1D1A22]" />
+      <div className="mt-1.5 h-3 w-[56%] animate-pulse rounded bg-[#141218]" />
     </div>
   );
 }
 
-type GuideViewMode = 'feed' | 'watchlater' | 'history';
+type VaultViewMode = 'vault' | 'watchlater' | 'history';
+
+function ShelfCard({
+  item,
+  onPlay,
+  onInspect,
+  onToggleSave,
+  saved,
+  variant = 'landscape',
+}: {
+  item: MediaSummary;
+  onPlay: (m: MediaSummary) => void;
+  onInspect: (m: MediaSummary) => void;
+  onToggleSave: (m: MediaSummary) => void;
+  saved: boolean;
+  variant?: 'poster' | 'landscape';
+}) {
+  const isLandscape = variant === 'landscape';
+  const langLabel = formatLanguageLabel(item.language);
+  const kindLabel = item.mediaType === 'tv' ? 'Series' : 'Film';
+
+  return (
+    <article
+      className={`group flex shrink-0 flex-col ${
+        isLandscape ? 'w-[268px] sm:w-[320px] lg:w-[348px]' : 'w-[148px] sm:w-[172px] lg:w-[186px]'
+      }`}
+    >
+      <div
+        className={`relative overflow-hidden rounded-xl bg-[#1D1A22] ring-1 ring-[#F8F5EF]/8 transition-all duration-300 group-hover:ring-[#F5A623]/65 group-hover:-translate-y-1 group-hover:shadow-[0_18px_40px_rgba(0,0,0,0.68)] ${
+          isLandscape ? 'aspect-video' : 'aspect-[2/3]'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => onPlay(item)}
+          aria-label={`Watch ${item.title}`}
+          className="block h-full w-full cursor-pointer text-left"
+        >
+          <PosterArtwork
+            src={isLandscape ? item.backdrop || item.poster : item.poster || item.backdrop}
+            fallbackSrc={isLandscape ? item.poster : item.backdrop}
+            mediaId={item.id}
+            mediaType={item.mediaType}
+            alt={item.title}
+            title={item.title}
+            subtitle={`${kindLabel} · ${langLabel} · ${item.year}`}
+            variant={isLandscape ? 'backdrop' : 'poster'}
+            className="transition-transform duration-500 group-hover:scale-[1.04]"
+          />
+        </button>
+
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0A0E]/88 via-transparent to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
+
+        <div className="absolute right-2 top-2 flex items-center gap-1.5 opacity-95 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleSave(item);
+            }}
+            aria-label={saved ? 'Remove from Watchlist' : 'Save to Watchlist'}
+            className={`flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition-colors cursor-pointer ${
+              saved
+                ? 'border-[#F5A623] bg-[#F5A623] text-[#0B0A0E]'
+                : 'border-[#F8F5EF]/20 bg-[#0B0A0E]/75 text-[#F8F5EF] hover:border-[#F5A623]'
+            }`}
+          >
+            {saved ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onInspect(item);
+            }}
+            aria-label={`Details for ${item.title}`}
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#F8F5EF]/20 bg-[#0B0A0E]/75 text-[#F8F5EF] backdrop-blur-md transition-colors hover:border-[#F5A623] cursor-pointer"
+          >
+            <Info className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onPlay(item)}
+          aria-label={`Play ${item.title}`}
+          className="absolute bottom-2.5 left-2.5 inline-flex h-8 items-center gap-1.5 rounded-full bg-[#F5A623] px-3.5 text-[11px] font-bold text-[#0B0A0E] opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 cursor-pointer"
+        >
+          <Play className="h-3 w-3 fill-current" />
+          <span>{item.mediaType === 'tv' ? 'Watch Ep 1' : 'Watch'}</span>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => onInspect(item)}
+        className="mt-2.5 line-clamp-1 text-left text-[13px] font-semibold text-[#F8F5EF] transition-colors group-hover:text-[#F5A623] cursor-pointer"
+      >
+        {item.title}
+      </button>
+      <p className="mt-0.5 truncate font-mono-num text-[11px] text-[#A8A196]">
+        {kindLabel} · {langLabel} · {item.year} · ★ {item.score}
+      </p>
+    </article>
+  );
+}
 
 export default function AllMoviesPage({ onInspect }: AllMoviesPageProps) {
-  const [sidebarExpanded, setSidebarExpanded] = useState(true);
-  const [mobileGuideOpen, setMobileGuideOpen] = useState(false);
-
-  const [viewMode, setViewMode] = useState<GuideViewMode>('feed');
-  const [selectedLetter, setSelectedLetter] = useState<string>('ALL');
-  const [selectedGenre, setSelectedGenre] = useState<string>('');
-  const [sortMode, setSortMode] = useState<AllMoviesSortMode>('popular');
   const loc = useAppLocation();
-  const initialQuery = loc.params.get('q') || '';
-  const [searchInput, setSearchInput] = useState<string>(initialQuery);
-  const [activeQuery, setActiveQuery] = useState<string>(initialQuery.trim());
+  const urlLang = (loc.params.get('lang') || '').toLowerCase();
+  const urlType = (loc.params.get('type') || 'all').toLowerCase() as AllMediaTypeFilter;
+  const urlEra = (loc.params.get('era') || 'all').toLowerCase() as AllMoviesEraFilter;
+  const urlQ = (loc.params.get('q') || '').trim();
 
-  const [movies, setMovies] = useState<MediaSummary[]>([]);
-  const [page, setPage] = useState<number>(1);
-  const [hasMore, setHasMore] = useState<boolean>(true);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [loadingMore, setLoadingMore] = useState<boolean>(false);
-  const [vaultTick, setVaultTick] = useState<number>(0);
+  const [viewMode, setViewMode] = useState<VaultViewMode>('vault');
+  const [cardStyle, setCardStyle] = useState<'banner' | 'poster'>('banner');
+  const [selectedType, setSelectedType] = useState<AllMediaTypeFilter>(
+    urlType === 'movie' || urlType === 'tv' ? urlType : 'all',
+  );
+  const [selectedLang, setSelectedLang] = useState<string>(urlLang);
+  const [selectedEra, setSelectedEra] = useState<AllMoviesEraFilter>(
+    ['all', '2024-2026', '2010-2023', '2000-2009', 'classic'].includes(urlEra) ? urlEra : 'all',
+  );
+  const [selectedLetter, setSelectedLetter] = useState<string>('ALL');
+  const [sortMode, setSortMode] = useState<AllMoviesSortMode>('popular');
+  const [searchInput, setSearchInput] = useState<string>(urlQ);
+  const [activeQuery, setActiveQuery] = useState<string>(urlQ);
+
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+
+  const [items, setItems] = useState<MediaSummary[]>([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [vaultTick, setVaultTick] = useState(0);
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
-  const requestSeqRef = useRef<number>(0);
+  const vaultSectionRef = useRef<HTMLElement | null>(null);
+  const requestSeqRef = useRef(0);
 
+  // Sync top Navbar / Footer URL params into vault filters
   useEffect(() => {
-    const urlQ = (loc.params.get('q') || '').trim();
+    setSelectedLang(urlLang);
+    setSelectedType(urlType === 'movie' || urlType === 'tv' ? urlType : 'all');
+    if (['all', '2024-2026', '2010-2023', '2000-2009', 'classic'].includes(urlEra)) {
+      setSelectedEra(urlEra);
+    }
     if (urlQ) {
       setSearchInput(urlQ);
       setActiveQuery(urlQ);
-      setViewMode('feed');
     }
-  }, [loc.search, loc.params]);
+    if (urlLang || (urlType && urlType !== 'all') || (urlEra && urlEra !== 'all') || urlQ) {
+      setViewMode('vault');
+      window.setTimeout(() => {
+        vaultSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+  }, [urlLang, urlType, urlEra, urlQ]);
 
   useEffect(() => {
     return subscribeVaultUpdates(() => setVaultTick((t) => t + 1));
   }, []);
 
-  // Debounce search input cleanly without blocking Enter key
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setActiveQuery(searchInput.trim());
-    }, 340);
+    }, 320);
     return () => window.clearTimeout(timer);
   }, [searchInput]);
 
+  // Complete local curated catalog (both Movies AND TV Series worldwide)
+  const allVaultMedia = useMemo(() => getAllVaultItems(), []);
+
+  const heroSlides = useMemo(() => {
+    const byId = new Map(allVaultMedia.map((m) => [m.id, m]));
+    return FLAGSHIP_HERO_IDS.map((id) => byId.get(id)).filter((m): m is MediaSummary => Boolean(m));
+  }, [allVaultMedia]);
+
+  const trendingItems = useMemo(() => {
+    const byId = new Map(allVaultMedia.map((m) => [m.id, m]));
+    return TRENDING_IDS.map((id) => byId.get(id)).filter((m): m is MediaSummary => Boolean(m));
+  }, [allVaultMedia]);
+
+  const topSeriesShelf = useMemo(
+    () =>
+      allVaultMedia
+        .filter((m) => m.mediaType === 'tv' && (m.backdrop || m.poster))
+        .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
+        .slice(0, 18),
+    [allVaultMedia],
+  );
+
+  const worldAnimeShelf = useMemo(
+    () =>
+      allVaultMedia
+        .filter((m) => !['en', 'hi', 'ne'].includes(m.language))
+        .sort((a, b) => {
+          const aHasImg = a.backdrop || a.poster ? 1 : 0;
+          const bHasImg = b.backdrop || b.poster ? 1 : 0;
+          if (aHasImg !== bHasImg) return bHasImg - aHasImg;
+          return (b.popularity || 0) - (a.popularity || 0);
+        })
+        .slice(0, 20),
+    [allVaultMedia],
+  );
+
+  const hindiShelf = useMemo(
+    () =>
+      allVaultMedia
+        .filter(
+          (m) =>
+            m.language === 'hi' ||
+            (m.country === 'IN' && !['ta', 'te', 'ml', 'kn'].includes(m.language)),
+        )
+        .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
+        .slice(0, 18),
+    [allVaultMedia],
+  );
+
+  const nepaliShelf = useMemo(
+    () =>
+      allVaultMedia
+        .filter((m) => m.language === 'ne' || m.country === 'NP')
+        .sort((a, b) => (b.popularity || 0) - (a.popularity || 0)),
+    [allVaultMedia],
+  );
+
+  const englishShelf = useMemo(
+    () =>
+      allVaultMedia
+        .filter((m) => m.language === 'en')
+        .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
+        .slice(0, 18),
+    [allVaultMedia],
+  );
+
+  useEffect(() => {
+    if (heroPaused || heroSlides.length <= 1) return;
+    const id = window.setInterval(() => {
+      setHeroIndex((prev) => (prev + 1) % heroSlides.length);
+    }, 6500);
+    return () => window.clearInterval(id);
+  }, [heroPaused, heroSlides.length]);
+
+  const activeHero = heroSlides[heroIndex] || heroSlides[0];
+
   const loadFirstPage = useCallback(async () => {
-    if (viewMode !== 'feed') {
+    if (viewMode !== 'vault') {
       setLoading(false);
       return;
     }
     const seq = ++requestSeqRef.current;
     setLoading(true);
     setPage(1);
-
     try {
       const data = await fetchAllMoviesAZ({
         letter: selectedLetter,
-        genre: selectedGenre,
+        genre: selectedLang,
+        type: selectedType,
+        era: selectedEra,
         sort: sortMode,
         q: activeQuery,
         page: 1,
       });
       if (requestSeqRef.current !== seq) return;
-      setMovies(data.results);
+      setItems(data.results);
       setPage(1);
       setHasMore(data.hasMore);
     } finally {
@@ -204,31 +433,31 @@ export default function AllMoviesPage({ onInspect }: AllMoviesPageProps) {
         setLoading(false);
       }
     }
-  }, [viewMode, selectedLetter, selectedGenre, sortMode, activeQuery]);
+  }, [viewMode, selectedLetter, selectedLang, selectedType, selectedEra, sortMode, activeQuery]);
 
   useEffect(() => {
     void loadFirstPage();
   }, [loadFirstPage]);
 
   const loadNextPage = useCallback(async () => {
-    if (viewMode !== 'feed' || loading || loadingMore || !hasMore) return;
+    if (viewMode !== 'vault' || loading || loadingMore || !hasMore) return;
     const seq = requestSeqRef.current;
     const nextPg = page + 1;
     setLoadingMore(true);
-
     try {
       const data = await fetchAllMoviesAZ({
         letter: selectedLetter,
-        genre: selectedGenre,
+        genre: selectedLang,
+        type: selectedType,
+        era: selectedEra,
         sort: sortMode,
         q: activeQuery,
         page: nextPg,
       });
       if (requestSeqRef.current !== seq) return;
-      setMovies((prev) => {
-        const seen = new Set(prev.map((m) => m.id));
-        const fresh = data.results.filter((m) => !seen.has(m.id));
-        return [...prev, ...fresh];
+      setItems((prev) => {
+        const seen = new Set(prev.map((m) => `${m.mediaType}:${m.id}`));
+        return [...prev, ...data.results.filter((m) => !seen.has(`${m.mediaType}:${m.id}`))];
       });
       setPage(nextPg);
       setHasMore(data.hasMore && data.results.length > 0);
@@ -237,705 +466,942 @@ export default function AllMoviesPage({ onInspect }: AllMoviesPageProps) {
         setLoadingMore(false);
       }
     }
-  }, [viewMode, loading, loadingMore, hasMore, page, selectedLetter, selectedGenre, sortMode, activeQuery]);
+  }, [
+    viewMode,
+    loading,
+    loadingMore,
+    hasMore,
+    page,
+    selectedLetter,
+    selectedLang,
+    selectedType,
+    selectedEra,
+    sortMode,
+    activeQuery,
+  ]);
 
-  // Smooth YouTube infinite scroll when nearing bottom
   useEffect(() => {
     const target = sentinelRef.current;
-    if (!target || viewMode !== 'feed' || !hasMore || loading) return;
-
+    if (!target || viewMode !== 'vault' || !hasMore || loading) return;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
           void loadNextPage();
         }
       },
-      { rootMargin: '320px 0px' },
+      { rootMargin: '360px 0px' },
     );
     observer.observe(target);
     return () => observer.disconnect();
   }, [viewMode, hasMore, loading, loadNextPage]);
 
-  const watchLaterMovies = useMemo<MediaSummary[]>(() => {
-    return getAllFavorites()
-      .filter((f) => f.mediaType === 'movie')
-      .map((f) => ({
-        id: f.tmdbId,
-        mediaType: 'movie',
-        category: 'movie',
-        title: f.title,
-        overview: '',
-        poster: f.poster,
-        backdrop: f.poster,
-        score: f.score || '7.8',
-        voteCount: 100,
-        year: f.year || 'N/A',
-        releaseDate: '',
-        runtime: null,
-        seasons: null,
-        episodes: null,
-        genreIds: [],
-        genres: f.genres?.length ? f.genres : ['Saved Movie'],
-        language: 'en',
-        popularity: 80,
-      }));
+  const watchLaterItems = useMemo<MediaSummary[]>(() => {
+    return getAllFavorites().map((f) => ({
+      id: f.tmdbId,
+      mediaType: f.mediaType,
+      category: f.mediaType,
+      title: f.title,
+      overview: '',
+      poster: f.poster,
+      backdrop: f.poster,
+      score: f.score || '7.8',
+      voteCount: 100,
+      year: f.year || 'N/A',
+      releaseDate: '',
+      runtime: null,
+      seasons: f.mediaType === 'tv' ? 1 : null,
+      episodes: null,
+      genreIds: [],
+      genres: f.genres?.length ? f.genres : ['Saved'],
+      language: 'en',
+      popularity: 80,
+    }));
   }, [vaultTick]);
 
-  const historyMovies = useMemo<MediaSummary[]>(() => {
-    return getAllPlayRecords()
-      .filter((r) => r.mediaType === 'movie')
-      .map((r) => ({
-        id: r.tmdbId,
-        mediaType: 'movie',
-        category: 'movie',
-        title: r.title,
-        overview: '',
-        poster: r.poster,
-        backdrop: r.backdrop || r.poster,
-        score: r.score || '7.8',
-        voteCount: 100,
-        year: r.year || 'N/A',
-        releaseDate: '',
-        runtime: null,
-        seasons: null,
-        episodes: null,
-        genreIds: [],
-        genres: ['Watched Recently'],
-        language: 'en',
-        popularity: 75,
-      }));
+  const historyItems = useMemo<MediaSummary[]>(() => {
+    return getAllPlayRecords().map((r) => ({
+      id: r.tmdbId,
+      mediaType: r.mediaType,
+      category: r.mediaType,
+      title: r.title,
+      overview: '',
+      poster: r.poster,
+      backdrop: r.backdrop || r.poster,
+      score: r.score || '7.8',
+      voteCount: 100,
+      year: r.year || 'N/A',
+      releaseDate: '',
+      runtime: null,
+      seasons: r.mediaType === 'tv' ? 1 : null,
+      episodes: null,
+      genreIds: [],
+      genres: ['Watched'],
+      language: 'en',
+      popularity: 75,
+    }));
   }, [vaultTick]);
 
-  const displayedMovies =
-    viewMode === 'watchlater' ? watchLaterMovies : viewMode === 'history' ? historyMovies : movies;
+  const displayedVault =
+    viewMode === 'watchlater' ? watchLaterItems : viewMode === 'history' ? historyItems : items;
 
-  const handlePlayMovie = (movie: MediaSummary) => {
+  const handlePlay = (item: MediaSummary) => {
     navigateTo(
       buildPlayUrl({
-        tmdbId: movie.id,
-        mediaType: 'movie',
-        title: movie.title,
-        year: movie.year,
-        poster: movie.poster || movie.backdrop,
-        score: movie.score,
+        tmdbId: item.id,
+        mediaType: item.mediaType,
+        title: item.title,
+        year: item.year,
+        poster: item.poster || item.backdrop,
+        score: item.score,
+        season: item.mediaType === 'tv' ? 1 : undefined,
+        episode: item.mediaType === 'tv' ? 1 : undefined,
+        lang: getPlayLang(item),
       }),
     );
   };
 
-  const handleSelectLetter = (letter: string) => {
-    setViewMode('feed');
-    setSelectedLetter(letter);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handleToggleSave = (item: MediaSummary) => {
+    toggleFavorite(item);
+    setVaultTick((t) => t + 1);
   };
 
-  const handleSelectPreset = (opts: {
-    mode?: GuideViewMode;
-    letter?: string;
-    genre?: string;
-    sort?: AllMoviesSortMode;
-  }) => {
-    setViewMode(opts.mode ?? 'feed');
-    if (opts.letter !== undefined) setSelectedLetter(opts.letter);
-    if (opts.genre !== undefined) setSelectedGenre(opts.genre);
-    if (opts.sort !== undefined) setSortMode(opts.sort);
-    setMobileGuideOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const jumpToFilter = (opts: { lang?: string; type?: AllMediaTypeFilter }) => {
+    setViewMode('vault');
+    if (opts.lang !== undefined) setSelectedLang(opts.lang);
+    if (opts.type !== undefined) setSelectedType(opts.type);
+    setSelectedLetter('ALL');
+    vaultSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const isBusy = loading || loadingMore;
+  const showEditorialShelves =
+    viewMode === 'vault' &&
+    !selectedLang &&
+    selectedType === 'all' &&
+    selectedEra === 'all' &&
+    selectedLetter === 'ALL' &&
+    !activeQuery;
 
-  const activeSectionHeading =
+  const activeLangLabel = LANGUAGE_TABS.find((t) => t.id === selectedLang)?.label;
+  const vaultHeading =
     viewMode === 'watchlater'
       ? 'Watch Later'
       : viewMode === 'history'
         ? 'Watch History'
         : activeQuery
-          ? `Search results for "${activeQuery}"`
+          ? `Results for "${activeQuery}"`
           : selectedLetter !== 'ALL'
-            ? `Movies Starting With "${selectedLetter}"`
-            : selectedGenre
-              ? `${GENRE_CHIPS.find((g) => g.id === selectedGenre)?.label || 'Filtered'} Movies`
-              : sortMode === 'az'
-                ? 'All Movies · A–Z Complete Directory'
-                : sortMode === 'rating'
-                  ? 'Top Rated Movies'
-                  : sortMode === 'newest'
-                    ? 'Latest Movie Releases'
-                    : 'All Movies · Recommended';
+            ? `Titles Starting with "${selectedLetter}"`
+            : selectedLang
+              ? `${activeLangLabel || 'World'} ${
+                  selectedType === 'movie'
+                    ? 'Movies'
+                    : selectedType === 'tv'
+                      ? 'Series'
+                      : 'Movies & Series'
+                }`
+              : selectedType === 'movie'
+                ? 'All World Movies'
+                : selectedType === 'tv'
+                  ? 'All World Series & Shows'
+                  : selectedEra !== 'all'
+                    ? `${ERA_OPTIONS.find((e) => e.id === selectedEra)?.label || 'Library'}`
+                    : 'World Movies & Series Vault';
+
+  const gridClassName =
+    cardStyle === 'banner'
+      ? 'mt-6 grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+      : 'mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6';
 
   return (
-    <div className="min-h-screen bg-[#0F0F0F] pt-[68px] text-[#F1F1F1]">
-      {/* YouTube Signature Top Red Progress Sweep Bar */}
-      {isBusy && (
-        <div
-          aria-hidden="true"
-          className="fixed left-0 right-0 top-[64px] z-[60] h-[2.5px] overflow-hidden bg-white/10"
+    <div className="min-h-screen bg-[#0B0A0E] text-[#F8F5EF]">
+      {/* ================= FULL-BLEED EDITORIAL HERO STAGE ================= */}
+      {showEditorialShelves && activeHero && (
+        <section
+          className="relative flex min-h-[78vh] w-full items-end overflow-hidden bg-[#0B0A0E] pt-[70px] sm:min-h-[84vh]"
+          onMouseEnter={() => setHeroPaused(true)}
+          onMouseLeave={() => setHeroPaused(false)}
+          aria-label="Featured Premieres"
         >
-          <div className="h-full w-1/2 animate-[dxBarFill_1.1s_ease-in-out_infinite] bg-[#FF0000] shadow-[0_0_12px_#FF0000]" />
+          <div className="absolute inset-0">
+            <PosterArtwork
+              src={activeHero.backdrop || activeHero.poster}
+              fallbackSrc={activeHero.poster}
+              mediaId={activeHero.id}
+              mediaType={activeHero.mediaType}
+              alt={activeHero.title}
+              title={activeHero.title}
+              variant="backdrop"
+              className="h-full w-full object-cover object-center transition-all duration-700"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(11,10,14,0.96) 0%, rgba(11,10,14,0.72) 45%, rgba(11,10,14,0.16) 100%)',
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(to top, #0B0A0E 0%, rgba(11,10,14,0.48) 28%, rgba(11,10,14,0.2) 100%)',
+              }}
+            />
+          </div>
+
+          <div className="relative z-10 mx-auto w-full max-w-[1480px] px-4 pb-12 sm:px-6 sm:pb-16 lg:px-10">
+            <div className="max-w-2xl">
+              <p className="font-mono-num text-xs font-medium uppercase tracking-[0.18em] text-[#F5A623]">
+                {activeHero.mediaType === 'tv' ? 'Featured Series' : 'Featured Premiere'} ·{' '}
+                {formatLanguageLabel(activeHero.language)} · {activeHero.year}
+                {activeHero.mediaType === 'movie' && formatRuntime(activeHero.runtime)
+                  ? ` · ${formatRuntime(activeHero.runtime)}`
+                  : ''}
+                {activeHero.mediaType === 'tv' && activeHero.seasons
+                  ? ` · ${activeHero.seasons} Seasons`
+                  : ''}{' '}
+                · ★ {activeHero.score}
+              </p>
+
+              <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.06] tracking-tight text-[#F8F5EF] sm:text-6xl lg:text-[68px]">
+                {activeHero.title}
+              </h1>
+
+              <p className="mt-4 line-clamp-3 max-w-xl text-sm leading-relaxed text-[#F8F5EF]/82 sm:text-base">
+                {activeHero.overview}
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => handlePlay(activeHero)}
+                  className="inline-flex h-12 items-center gap-2.5 rounded-full bg-[#F5A623] px-7 text-sm font-bold text-[#0B0A0E] shadow-[0_12px_36px_rgba(245,166,35,0.35)] transition-all hover:scale-[1.02] hover:bg-[#FFB84D] cursor-pointer"
+                >
+                  <Play className="h-4 w-4 fill-current" />
+                  <span>{activeHero.mediaType === 'tv' ? 'Watch Episode 1' : 'Watch Now'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onInspect(activeHero)}
+                  className="inline-flex h-12 items-center gap-2 rounded-full border border-[#F8F5EF]/25 bg-[#141218]/65 px-6 text-sm font-semibold text-[#F8F5EF] backdrop-blur-md transition-colors hover:border-[#F8F5EF]/60 cursor-pointer"
+                >
+                  <Info className="h-4 w-4" />
+                  <span>Details &amp; Trailer</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleToggleSave(activeHero)}
+                  aria-label={
+                    isFavorited(activeHero.mediaType, activeHero.id)
+                      ? 'Remove from Watchlist'
+                      : 'Add to Watchlist'
+                  }
+                  className={`flex h-12 w-12 items-center justify-center rounded-full border backdrop-blur-md transition-colors cursor-pointer ${
+                    isFavorited(activeHero.mediaType, activeHero.id)
+                      ? 'border-[#F5A623] bg-[#F5A623] text-[#0B0A0E]'
+                      : 'border-[#F8F5EF]/25 bg-[#141218]/65 text-[#F8F5EF] hover:border-[#F5A623]'
+                  }`}
+                >
+                  {isFavorited(activeHero.mediaType, activeHero.id) ? (
+                    <Check className="h-4 w-4" />
+                  ) : (
+                    <Plus className="h-5 w-5" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-10 flex items-center gap-5 overflow-x-auto no-scrollbar border-t border-[#F8F5EF]/12 pt-4">
+              {heroSlides.map((slide, idx) => {
+                const active = idx === heroIndex;
+                return (
+                  <button
+                    key={`${slide.mediaType}-${slide.id}`}
+                    type="button"
+                    onClick={() => setHeroIndex(idx)}
+                    className={`group flex shrink-0 items-center gap-2.5 text-left transition-colors cursor-pointer ${
+                      active ? 'text-[#F8F5EF]' : 'text-[#A8A196] hover:text-[#F8F5EF]/85'
+                    }`}
+                  >
+                    <span
+                      className={`font-mono-num text-xs font-semibold ${
+                        active ? 'text-[#F5A623]' : 'text-[#A8A196]'
+                      }`}
+                    >
+                      0{idx + 1}
+                    </span>
+                    <span className="max-w-[160px] truncate text-xs font-medium">
+                      {slide.title}
+                    </span>
+                    {active && <span className="h-[2px] w-6 bg-[#F5A623]" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ================= EDITORIAL WIDESCREEN BANNER SHELVES ================= */}
+      {showEditorialShelves && (
+        <div className="mx-auto w-full max-w-[1480px] space-y-14 px-4 pt-10 sm:px-6 lg:px-10">
+          {/* Trending Movies & Series */}
+          <section aria-label="Trending Worldwide">
+            <div className="mb-5 flex items-end justify-between gap-4">
+              <div>
+                <p className="font-mono-num text-[11px] uppercase tracking-[0.16em] text-[#F5A623]">
+                  Curated Worldwide Spotlight
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#F8F5EF] sm:text-3xl">
+                  Trending Movies &amp; Series
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => jumpToFilter({ lang: '', type: 'all' })}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#A8A196] transition-colors hover:text-[#F5A623] cursor-pointer"
+              >
+                <span>Browse Vault</span>
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
+              {trendingItems.map((item) => (
+                <ShelfCard
+                  key={`tr-${item.mediaType}-${item.id}`}
+                  item={item}
+                  variant="landscape"
+                  saved={isFavorited(item.mediaType, item.id)}
+                  onPlay={handlePlay}
+                  onInspect={onInspect}
+                  onToggleSave={handleToggleSave}
+                />
+              ))}
+            </div>
+          </section>
+
+          {/* Top Web Series & TV Shows */}
+          <section aria-label="Top Series and Web Shows">
+            <div className="mb-5 flex items-end justify-between gap-4">
+              <div>
+                <p className="font-mono-num text-[11px] uppercase tracking-[0.16em] text-[#F5A623]">
+                  Binge-Worthy Seasons
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#F8F5EF] sm:text-3xl">
+                  Top Series &amp; Web Shows
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => jumpToFilter({ lang: '', type: 'tv' })}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#A8A196] transition-colors hover:text-[#F5A623] cursor-pointer"
+              >
+                <span>All Series</span>
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
+              {topSeriesShelf.map((item) => (
+                <ShelfCard
+                  key={`tv-${item.id}`}
+                  item={item}
+                  variant="landscape"
+                  saved={isFavorited(item.mediaType, item.id)}
+                  onPlay={handlePlay}
+                  onInspect={onInspect}
+                  onToggleSave={handleToggleSave}
+                />
+              ))}
+            </div>
+          </section>
+
+          {/* World Cinema & Anime */}
+          <section aria-label="World Cinema and Anime">
+            <div className="mb-5 flex items-end justify-between gap-4">
+              <div>
+                <p className="font-mono-num text-[11px] uppercase tracking-[0.16em] text-[#F5A623]">
+                  Korean · Japanese · Spanish · French · German · More
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#F8F5EF] sm:text-3xl">
+                  World Cinema &amp; Anime
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => jumpToFilter({ lang: 'world', type: 'all' })}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#A8A196] transition-colors hover:text-[#F5A623] cursor-pointer"
+              >
+                <span>Explore World</span>
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
+              {worldAnimeShelf.map((item) => (
+                <ShelfCard
+                  key={`wd-${item.mediaType}-${item.id}`}
+                  item={item}
+                  variant="landscape"
+                  saved={isFavorited(item.mediaType, item.id)}
+                  onPlay={handlePlay}
+                  onInspect={onInspect}
+                  onToggleSave={handleToggleSave}
+                />
+              ))}
+            </div>
+          </section>
+
+          {/* Hindi Cinema & Series */}
+          <section aria-label="Hindi Cinema">
+            <div className="mb-5 flex items-end justify-between gap-4">
+              <div>
+                <p className="font-mono-num text-[11px] uppercase tracking-[0.16em] text-[#F5A623]">
+                  Bollywood &amp; Indian Originals
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#F8F5EF] sm:text-3xl">
+                  Hindi Cinema &amp; Series
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => jumpToFilter({ lang: 'hindi', type: 'all' })}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#A8A196] transition-colors hover:text-[#F5A623] cursor-pointer"
+              >
+                <span>All Hindi</span>
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
+              {hindiShelf.map((item) => (
+                <ShelfCard
+                  key={`hi-${item.mediaType}-${item.id}`}
+                  item={item}
+                  variant="landscape"
+                  saved={isFavorited(item.mediaType, item.id)}
+                  onPlay={handlePlay}
+                  onInspect={onInspect}
+                  onToggleSave={handleToggleSave}
+                />
+              ))}
+            </div>
+          </section>
+
+          {/* Nepali Cinema Atmospheric Spotlight Banner + Rail */}
+          <section aria-label="Nepali Cinema Spotlight">
+            <div className="relative mb-6 overflow-hidden rounded-2xl border border-[#F8F5EF]/10 bg-[#141218]">
+              <img
+                src="/assets/cinema/hero_nepali_cinema.jpg"
+                alt="Nepali Himalayan Cinema Spotlight"
+                className="absolute inset-0 h-full w-full object-cover object-center opacity-55"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(90deg, rgba(11,10,14,0.95) 0%, rgba(11,10,14,0.7) 52%, rgba(11,10,14,0.28) 100%)',
+                }}
+              />
+              <div className="relative z-10 flex flex-col justify-between gap-6 p-6 sm:flex-row sm:items-end sm:p-9">
+                <div className="max-w-xl">
+                  <p className="font-mono-num text-[11px] uppercase tracking-[0.16em] text-[#F5A623]">
+                    Himalayan Storytelling
+                  </p>
+                  <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-[#F8F5EF] sm:text-4xl">
+                    Nepali Cinema Collection
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-[#F8F5EF]/80">
+                    From record-breaking dramas like Purna Bahadur Ko Sarangi and Jaari to
+                    cult icons Pashupati Prasad, Kabaddi, Loot, and Chhakka Panja.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => jumpToFilter({ lang: 'nepali', type: 'all' })}
+                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[#F5A623] px-6 text-xs font-bold uppercase tracking-wider text-[#0B0A0E] transition-colors hover:bg-[#FFB84D] cursor-pointer"
+                >
+                  <span>Explore Nepali Vault</span>
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
+              {nepaliShelf.map((item) => (
+                <ShelfCard
+                  key={`ne-${item.mediaType}-${item.id}`}
+                  item={item}
+                  variant="landscape"
+                  saved={isFavorited(item.mediaType, item.id)}
+                  onPlay={handlePlay}
+                  onInspect={onInspect}
+                  onToggleSave={handleToggleSave}
+                />
+              ))}
+            </div>
+          </section>
+
+          {/* English & Hollywood */}
+          <section aria-label="English and Hollywood">
+            <div className="mb-5 flex items-end justify-between gap-4">
+              <div>
+                <p className="font-mono-num text-[11px] uppercase tracking-[0.16em] text-[#F5A623]">
+                  Global Blockbusters &amp; Hits
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#F8F5EF] sm:text-3xl">
+                  English &amp; Hollywood
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => jumpToFilter({ lang: 'english', type: 'all' })}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#A8A196] transition-colors hover:text-[#F5A623] cursor-pointer"
+              >
+                <span>All English</span>
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
+              {englishShelf.map((item) => (
+                <ShelfCard
+                  key={`en-${item.mediaType}-${item.id}`}
+                  item={item}
+                  variant="landscape"
+                  saved={isFavorited(item.mediaType, item.id)}
+                  onPlay={handlePlay}
+                  onInspect={onInspect}
+                  onToggleSave={handleToggleSave}
+                />
+              ))}
+            </div>
+          </section>
         </div>
       )}
 
-      <div className="mx-auto flex w-full max-w-[1680px]">
-        {/* ================= DESKTOP YOUTUBE LEFT GUIDE RAIL ================= */}
-        <aside
-          className={`hidden md:flex shrink-0 flex-col border-r border-white/[0.08] bg-[#0F0F0F] transition-all duration-200 sticky top-[68px] h-[calc(100vh-68px)] overflow-y-auto no-scrollbar ${
-            sidebarExpanded ? 'w-[224px] px-3 py-3' : 'w-[76px] px-1.5 py-3 items-center'
-          }`}
-          aria-label="YouTube Movie Navigation"
-        >
-          {/* Toggle Guide Button */}
-          <button
-            type="button"
-            onClick={() => setSidebarExpanded((v) => !v)}
-            className={`mb-2 flex min-h-[40px] items-center gap-4 rounded-xl px-3 text-sm font-medium text-[#F1F1F1] hover:bg-[#272727] cursor-pointer ${
-              sidebarExpanded ? 'w-full' : 'justify-center w-12 px-0'
-            }`}
-            title="Toggle Sidebar"
-          >
-            <Menu className="h-5 w-5 shrink-0" />
-            {sidebarExpanded && <span className="truncate font-semibold">All Movies Guide</span>}
-          </button>
+      {/* ================= COMPLETE WORLD MOVIES & SERIES VAULT ================= */}
+      <section
+        ref={vaultSectionRef}
+        className={`mx-auto w-full max-w-[1480px] px-4 pb-16 sm:px-6 lg:px-10 ${
+          showEditorialShelves ? 'mt-20 border-t border-[#F8F5EF]/10 pt-8' : 'pt-[96px]'
+        }`}
+        aria-label="Complete World Movies and Series Vault"
+      >
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="font-mono-num text-[11px] uppercase tracking-[0.16em] text-[#F5A623]">
+              Every Movie · Every Series · All Languages
+            </p>
+            <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight text-[#F8F5EF] sm:text-4xl">
+              {vaultHeading}
+            </h2>
+          </div>
 
-          {/* Primary Feed Links */}
-          <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
             {[
+              { id: 'vault' as VaultViewMode, label: 'Vault', icon: Sparkles },
               {
-                label: 'Home',
-                icon: Home,
-                active: viewMode === 'feed' && selectedLetter === 'ALL' && !selectedGenre && sortMode === 'popular',
-                onClick: () => handleSelectPreset({ mode: 'feed', letter: 'ALL', genre: '', sort: 'popular' }),
+                id: 'watchlater' as VaultViewMode,
+                label: `Saved (${watchLaterItems.length})`,
+                icon: Clock,
               },
-              {
-                label: 'A–Z Index',
-                icon: Compass,
-                active: viewMode === 'feed' && (sortMode === 'az' || selectedLetter !== 'ALL'),
-                onClick: () => handleSelectPreset({ mode: 'feed', letter: 'ALL', genre: '', sort: 'az' }),
-              },
-              {
-                label: 'Top Rated',
-                icon: Star,
-                active: viewMode === 'feed' && sortMode === 'rating',
-                onClick: () => handleSelectPreset({ mode: 'feed', letter: 'ALL', sort: 'rating' }),
-              },
-              {
-                label: 'New Releases',
-                icon: Flame,
-                active: viewMode === 'feed' && sortMode === 'newest',
-                onClick: () => handleSelectPreset({ mode: 'feed', letter: 'ALL', sort: 'newest' }),
-              },
-              {
-                label: 'Hindi Cinema',
-                icon: Languages,
-                active: viewMode === 'feed' && selectedGenre === 'hindi',
-                onClick: () => handleSelectPreset({ mode: 'feed', letter: 'ALL', genre: 'hindi', sort: 'popular' }),
-              },
-            ].map((item) => {
-              const Icon = item.icon;
+              { id: 'history' as VaultViewMode, label: 'History', icon: History },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const active = viewMode === tab.id;
               return (
                 <button
-                  key={item.label}
+                  key={tab.id}
                   type="button"
-                  onClick={item.onClick}
-                  className={`flex min-h-[42px] items-center rounded-xl transition-colors cursor-pointer ${
-                    sidebarExpanded ? 'w-full gap-4 px-3' : 'w-14 flex-col justify-center gap-1 py-2 px-1'
-                  } ${
-                    item.active
-                      ? 'bg-[#272727] font-semibold text-white'
-                      : 'text-[#F1F1F1]/85 hover:bg-[#212121] hover:text-white'
+                  onClick={() => setViewMode(tab.id)}
+                  className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#F5A623] text-[#0B0A0E]'
+                      : 'border border-[#F8F5EF]/15 bg-[#141218] text-[#A8A196] hover:border-[#F5A623]/50 hover:text-[#F8F5EF]'
                   }`}
                 >
-                  <Icon className={`h-5 w-5 shrink-0 ${item.active ? 'text-[#FF0000]' : ''}`} />
-                  <span className={sidebarExpanded ? 'truncate text-[14px]' : 'text-[10px] truncate max-w-full'}>
-                    {item.label}
-                  </span>
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Sticky Hairline Vault Toolbar */}
+        <div className="sticky top-[70px] z-30 -mx-4 mt-6 border-y border-[#F8F5EF]/10 bg-[#0B0A0E]/94 px-4 py-3.5 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {/* Media Type Toggle: All / Movies / Series */}
+            <div className="flex items-center gap-1 rounded-full border border-[#F8F5EF]/12 bg-[#141218] p-1">
+              {(
+                [
+                  { id: 'all', label: 'All', icon: Sparkles },
+                  { id: 'movie', label: 'Movies', icon: Film },
+                  { id: 'tv', label: 'Series', icon: Tv },
+                ] as Array<{ id: AllMediaTypeFilter; label: string; icon: typeof Film }>
+              ).map((opt) => {
+                const Icon = opt.icon;
+                const active = viewMode === 'vault' && selectedType === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setViewMode('vault');
+                      setSelectedType(opt.id);
+                    }}
+                    className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                      active
+                        ? 'bg-[#F5A623] text-[#0B0A0E]'
+                        : 'text-[#A8A196] hover:text-[#F8F5EF]'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Search, Era, Sort & Banner/Poster View Toggle */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative flex items-center">
+                <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#A8A196]" />
+                <input
+                  type="text"
+                  value={searchInput}
+                  onChange={(e) => {
+                    setViewMode('vault');
+                    setSearchInput(e.target.value);
+                  }}
+                  placeholder="Filter vault..."
+                  aria-label="Filter movies and series in vault"
+                  className="h-9 w-36 rounded-full border border-[#F8F5EF]/12 bg-[#141218] pl-8 pr-7 text-xs text-[#F8F5EF] placeholder:text-[#A8A196] focus:border-[#F5A623]/70 focus:outline-none sm:w-48"
+                />
+                {searchInput && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchInput('');
+                      setActiveQuery('');
+                    }}
+                    aria-label="Clear filter"
+                    className="absolute right-2 text-[#A8A196] hover:text-[#F8F5EF] cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <select
+                value={selectedEra}
+                onChange={(e) => {
+                  setViewMode('vault');
+                  setSelectedEra(e.target.value as AllMoviesEraFilter);
+                }}
+                aria-label="Filter by era"
+                className="h-9 rounded-full border border-[#F8F5EF]/12 bg-[#141218] px-3 text-xs font-medium text-[#F8F5EF] outline-none hover:border-[#F5A623]/60 cursor-pointer"
+              >
+                {ERA_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id} className="bg-[#141218] text-[#F8F5EF]">
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={sortMode}
+                onChange={(e) => {
+                  setViewMode('vault');
+                  setSortMode(e.target.value as AllMoviesSortMode);
+                }}
+                aria-label="Sort titles"
+                className="h-9 rounded-full border border-[#F8F5EF]/12 bg-[#141218] px-3 text-xs font-medium text-[#F8F5EF] outline-none hover:border-[#F5A623]/60 cursor-pointer"
+              >
+                <option value="popular" className="bg-[#141218]">Popular</option>
+                <option value="newest" className="bg-[#141218]">Newest First</option>
+                <option value="rating" className="bg-[#141218]">Top Rated</option>
+                <option value="az" className="bg-[#141218]">Title A → Z</option>
+                <option value="za" className="bg-[#141218]">Title Z → A</option>
+              </select>
+
+              <div className="flex items-center gap-0.5 rounded-full border border-[#F8F5EF]/12 bg-[#141218] p-1">
+                <button
+                  type="button"
+                  onClick={() => setCardStyle('banner')}
+                  aria-label="Banner view"
+                  title="Widescreen Banner View"
+                  className={`flex h-7 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    cardStyle === 'banner'
+                      ? 'bg-[#F5A623] text-[#0B0A0E]'
+                      : 'text-[#A8A196] hover:text-[#F8F5EF]'
+                  }`}
+                >
+                  <RectangleHorizontal className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Banner</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCardStyle('poster')}
+                  aria-label="Poster view"
+                  title="Poster View"
+                  className={`flex h-7 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    cardStyle === 'poster'
+                      ? 'bg-[#F5A623] text-[#0B0A0E]'
+                      : 'text-[#A8A196] hover:text-[#F8F5EF]'
+                  }`}
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Poster</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* All World Languages Bar */}
+          <div className="mt-3 flex items-center gap-4 overflow-x-auto no-scrollbar border-t border-[#F8F5EF]/8 pt-2.5">
+            {LANGUAGE_TABS.map((tab) => {
+              const active = viewMode === 'vault' && selectedLang === tab.id;
+              return (
+                <button
+                  key={tab.id || 'all'}
+                  type="button"
+                  onClick={() => {
+                    setViewMode('vault');
+                    setSelectedLang(tab.id);
+                  }}
+                  className={`relative shrink-0 whitespace-nowrap py-1 text-xs font-semibold tracking-wide transition-colors cursor-pointer ${
+                    active ? 'text-[#F5A623]' : 'text-[#A8A196] hover:text-[#F8F5EF]'
+                  }`}
+                >
+                  {tab.label}
+                  {active && <span className="absolute -bottom-0.5 left-0 right-0 h-[2px] bg-[#F5A623]" />}
                 </button>
               );
             })}
           </div>
 
-          {/* Expanded Quick Collections & Genres */}
-          {sidebarExpanded && (
-            <>
-              <div className="my-3 border-t border-white/10" />
-              <p className="px-3 pb-1.5 text-[12px] font-bold uppercase tracking-wider text-white/50">
-                Collections &amp; Genres
-              </p>
-              <div className="space-y-0.5">
-                {[
-                  { id: 'south', label: 'South Indian' },
-                  { id: 'korean', label: 'Korean Cinema' },
-                  { id: 'anime', label: 'Anime Movies' },
-                  { id: 'marvel', label: 'Marvel & Heroes' },
-                  { id: 'kids', label: 'Kids & Family' },
-                  { id: '28', label: 'Action' },
-                  { id: '878', label: 'Sci-Fi' },
-                  { id: '53', label: 'Thriller' },
-                  { id: '27', label: 'Horror' },
-                  { id: '35', label: 'Comedy' },
-                  { id: '18', label: 'Drama' },
-                ].map((g) => (
-                  <button
-                    key={g.id}
-                    type="button"
-                    onClick={() => handleSelectPreset({ mode: 'feed', genre: g.id })}
-                    className={`flex min-h-[38px] w-full items-center gap-3.5 rounded-xl px-3 text-[13px] transition-colors cursor-pointer ${
-                      viewMode === 'feed' && selectedGenre === g.id
-                        ? 'bg-[#272727] font-semibold text-white'
-                        : 'text-[#AAAAAA] hover:bg-[#212121] hover:text-white'
-                    }`}
-                  >
-                    <Film className="h-4 w-4 shrink-0 text-[#FF0000]/80" />
-                    <span className="truncate">{g.label}</span>
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-
-          {/* User Library Section */}
-          <div className="my-3 w-full border-t border-white/10" />
-          {sidebarExpanded && (
-            <p className="px-3 pb-1.5 text-[12px] font-bold uppercase tracking-wider text-white/50">
-              You
-            </p>
-          )}
-          <div className="space-y-1 w-full">
-            <button
-              type="button"
-              onClick={() => handleSelectPreset({ mode: 'watchlater' })}
-              className={`flex min-h-[42px] items-center rounded-xl transition-colors cursor-pointer ${
-                sidebarExpanded ? 'w-full gap-4 px-3' : 'w-14 flex-col justify-center gap-1 py-2 px-1 mx-auto'
-              } ${
-                viewMode === 'watchlater'
-                  ? 'bg-[#272727] font-semibold text-white'
-                  : 'text-[#F1F1F1]/85 hover:bg-[#212121]'
-              }`}
-            >
-              <Clock className={`h-5 w-5 shrink-0 ${viewMode === 'watchlater' ? 'text-[#FF0000]' : ''}`} />
-              <span className={sidebarExpanded ? 'truncate text-[14px]' : 'text-[10px]'}>Watch Later</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleSelectPreset({ mode: 'history' })}
-              className={`flex min-h-[42px] items-center rounded-xl transition-colors cursor-pointer ${
-                sidebarExpanded ? 'w-full gap-4 px-3' : 'w-14 flex-col justify-center gap-1 py-2 px-1 mx-auto'
-              } ${
-                viewMode === 'history'
-                  ? 'bg-[#272727] font-semibold text-white'
-                  : 'text-[#F1F1F1]/85 hover:bg-[#212121]'
-              }`}
-            >
-              <History className={`h-5 w-5 shrink-0 ${viewMode === 'history' ? 'text-[#FF0000]' : ''}`} />
-              <span className={sidebarExpanded ? 'truncate text-[14px]' : 'text-[10px]'}>History</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => openPlatformLauncher()}
-              className={`flex min-h-[42px] items-center rounded-xl text-[#AAAAAA] transition-colors hover:bg-[#212121] hover:text-white cursor-pointer ${
-                sidebarExpanded ? 'w-full gap-4 px-3' : 'w-14 flex-col justify-center gap-1 py-2 px-1 mx-auto'
-              }`}
-            >
-              <Sparkles className="h-5 w-5 shrink-0 text-[#FF0000]" />
-              <span className={sidebarExpanded ? 'truncate text-[14px]' : 'text-[10px]'}>Apps</span>
-            </button>
-          </div>
-        </aside>
-
-        {/* ================= MAIN YOUTUBE WORKSPACE ================= */}
-        <div className="min-w-0 flex-1 px-3 sm:px-6 lg:px-8 pb-20">
-          {/* Sticky YouTube Search + Filter Chips + Full A-Z Bar */}
-          <div className="sticky top-[64px] z-30 -mx-3 sm:-mx-6 lg:-mx-8 border-b border-white/[0.08] bg-[#0F0F0F]/95 px-3 sm:px-6 lg:px-8 pt-3 pb-3 backdrop-blur-md">
-            {/* Top Search + Sort + Mobile Menu Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <div className="flex items-center gap-2 flex-1 min-w-[240px] max-w-2xl">
+          {/* A–Z Letter Index Strip */}
+          <div className="mt-2.5 flex items-center gap-1 overflow-x-auto no-scrollbar">
+            {ALPHABET_KEYS.map((letter) => {
+              const active = viewMode === 'vault' && selectedLetter === letter;
+              return (
                 <button
+                  key={letter}
                   type="button"
-                  onClick={() => setMobileGuideOpen((v) => !v)}
-                  aria-label="Open A-Z Guide Menu"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#212121] text-white hover:bg-[#303030] md:hidden cursor-pointer"
-                >
-                  <Menu className="h-5 w-5" />
-                </button>
-
-                {/* Authentic YouTube Search Box */}
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setViewMode('feed');
-                    setActiveQuery(searchInput.trim());
+                  onClick={() => {
+                    setViewMode('vault');
+                    setSelectedLetter(letter);
                   }}
-                  className="flex flex-1 items-center"
-                >
-                  <div className="relative flex flex-1 items-center">
-                    <input
-                      type="text"
-                      value={searchInput}
-                      onChange={(e) => {
-                        setViewMode('feed');
-                        setSearchInput(e.target.value);
-                      }}
-                      placeholder="Search any movie A–Z..."
-                      className="h-10 w-full rounded-l-full border border-[#303030] bg-[#121212] pl-4 pr-9 text-sm text-[#F1F1F1] placeholder-[#717171] outline-none transition-colors focus:border-[#3EA6FF]"
-                    />
-                    {searchInput && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSearchInput('');
-                          setActiveQuery('');
-                        }}
-                        aria-label="Clear movie search"
-                        className="absolute right-2 flex h-7 w-7 items-center justify-center rounded-full text-[#AAAAAA] hover:bg-white/10 hover:text-white cursor-pointer"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    )}
-                  </div>
-                  <button
-                    type="submit"
-                    aria-label="Search movies"
-                    className="flex h-10 w-14 shrink-0 items-center justify-center rounded-r-full border border-l-0 border-[#303030] bg-[#222222] text-[#F1F1F1] transition-colors hover:bg-[#303030] cursor-pointer"
-                  >
-                    <Search className="h-4 w-4" />
-                  </button>
-                </form>
-              </div>
-
-              {/* Sort Controls + View Mode Shortcut */}
-              <div className="flex items-center gap-2">
-                <select
-                  value={sortMode}
-                  onChange={(e) => {
-                    setViewMode('feed');
-                    setSortMode(e.target.value as AllMoviesSortMode);
-                  }}
-                  aria-label="Sort movies"
-                  className="h-10 rounded-full border border-[#303030] bg-[#212121] px-3.5 text-xs font-semibold text-[#F1F1F1] outline-none hover:bg-[#2E2E2E] cursor-pointer"
-                >
-                  <option value="popular">Popular</option>
-                  <option value="az">Sort A → Z</option>
-                  <option value="za">Sort Z → A</option>
-                  <option value="rating">Top Rated</option>
-                  <option value="newest">Newest Year</option>
-                </select>
-
-                <button
-                  type="button"
-                  onClick={() => setViewMode(viewMode === 'watchlater' ? 'feed' : 'watchlater')}
-                  className={`hidden sm:inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                    viewMode === 'watchlater'
-                      ? 'bg-[#F1F1F1] text-[#0F0F0F]'
-                      : 'bg-[#212121] text-[#F1F1F1] hover:bg-[#303030]'
+                  className={`h-7 min-w-[28px] shrink-0 rounded-md px-1.5 font-mono-num text-[11px] font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#F5A623] text-[#0B0A0E]'
+                      : 'text-[#A8A196] hover:bg-[#1D1A22] hover:text-[#F8F5EF]'
                   }`}
                 >
-                  <Clock className="h-3.5 w-3.5" />
-                  <span>Watch Later ({watchLaterMovies.length})</span>
+                  {letter === '0-9' ? '#' : letter}
                 </button>
-              </div>
-            </div>
-
-            {/* Row 2: Authentic YouTube Category Chips */}
-            <div className="mt-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-              {GENRE_CHIPS.map((chip) => {
-                const isActive = viewMode === 'feed' && selectedGenre === chip.id;
-                return (
-                  <button
-                    key={chip.label}
-                    type="button"
-                    onClick={() => {
-                      setViewMode('feed');
-                      setSelectedGenre(chip.id);
-                    }}
-                    className={`shrink-0 rounded-lg px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                      isActive
-                        ? 'bg-[#F1F1F1] text-[#0F0F0F] font-semibold'
-                        : 'bg-[#272727] text-[#F1F1F1] hover:bg-[#3F3F3F]'
-                    }`}
-                  >
-                    {chip.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Row 3: Complete A–Z Letter Index Strip */}
-            <div className="mt-2.5 flex items-center gap-1 overflow-x-auto no-scrollbar sm:flex-wrap">
-              {ALPHABET_KEYS.map((letter) => {
-                const active = viewMode === 'feed' && selectedLetter === letter;
-                return (
-                  <button
-                    key={letter}
-                    type="button"
-                    onClick={() => handleSelectLetter(letter)}
-                    className={`relative shrink-0 min-w-[30px] h-8 px-2 rounded-md font-mono-num text-xs font-bold transition-all cursor-pointer ${
-                      active
-                        ? 'bg-[#FF0000] text-white shadow-[0_2px_10px_rgba(255,0,0,0.4)]'
-                        : 'bg-[#181818] text-[#AAAAAA] hover:bg-[#272727] hover:text-white'
-                    }`}
-                  >
-                    {letter === '0-9' ? '#' : letter}
-                  </button>
-                );
-              })}
-            </div>
+              );
+            })}
           </div>
+        </div>
 
-          {/* Mobile Slide-down Guide Menu */}
-          {mobileGuideOpen && (
-            <div className="mt-3 rounded-2xl border border-white/10 bg-[#181818] p-3 md:hidden">
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleSelectPreset({ mode: 'feed', letter: 'ALL', genre: '', sort: 'popular' })}
-                  className="flex items-center gap-2 rounded-xl bg-[#272727] px-3 py-2.5 text-xs font-semibold text-white"
-                >
-                  <Home className="h-4 w-4 text-[#FF0000]" />
-                  <span>Home</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectPreset({ mode: 'feed', letter: 'ALL', genre: '', sort: 'az' })}
-                  className="flex items-center gap-2 rounded-xl bg-[#272727] px-3 py-2.5 text-xs font-semibold text-white"
-                >
-                  <Compass className="h-4 w-4 text-[#FF0000]" />
-                  <span>A–Z Movies</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectPreset({ mode: 'watchlater' })}
-                  className="flex items-center gap-2 rounded-xl bg-[#272727] px-3 py-2.5 text-xs font-semibold text-white"
-                >
-                  <Clock className="h-4 w-4 text-[#FF0000]" />
-                  <span>Watch Later</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectPreset({ mode: 'history' })}
-                  className="flex items-center gap-2 rounded-xl bg-[#272727] px-3 py-2.5 text-xs font-semibold text-white"
-                >
-                  <History className="h-4 w-4 text-[#FF0000]" />
-                  <span>History</span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Active Feed Header Line */}
-          <div className="mt-5 mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-9 items-center justify-center rounded-md bg-[#FF0000]">
-                <Play className="h-3.5 w-3.5 fill-white text-white" />
-              </span>
-              <h1 className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#F1F1F1]">
-                {activeSectionHeading}
-              </h1>
-            </div>
-
-            {!loading && (
-              <p className="font-mono-num text-xs text-[#AAAAAA]">
-                {displayedMovies.length} {displayedMovies.length === 1 ? 'movie' : 'movies'} loaded
-              </p>
-            )}
-          </div>
-
-          {/* ================= SKELETON SHIMMER LOADING GRID ================= */}
-          {loading ? (
-            <div
-              className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
-              aria-label="Loading movies"
-            >
-              {Array.from({ length: 12 }).map((_, i) => (
-                <YouTubeSkeletonCard key={i} />
-              ))}
-            </div>
-          ) : displayedMovies.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#181818] px-6 py-16 text-center">
-              <Film className="mb-3 h-10 w-10 text-[#FF0000]" />
-              <h2 className="font-display text-lg font-bold text-white">
-                {viewMode === 'watchlater'
-                  ? 'No movies saved to Watch Later yet'
-                  : viewMode === 'history'
-                    ? 'No watch history yet'
-                    : 'No matching movies found'}
-              </h2>
-              <p className="mt-1 max-w-md text-sm text-[#AAAAAA]">
-                {viewMode === 'feed'
-                  ? 'Try switching letters or clearing your genre filter to browse all A–Z movies.'
-                  : 'Save or watch any movie from the A–Z feed and it will appear right here.'}
-              </p>
+        {/* Count & Reset */}
+        {!loading && (
+          <div className="mt-5 flex items-center justify-between text-xs text-[#A8A196]">
+            <span className="font-mono-num">
+              {displayedVault.length} {displayedVault.length === 1 ? 'title' : 'titles'} shown
+            </span>
+            {(selectedLang ||
+              selectedType !== 'all' ||
+              selectedEra !== 'all' ||
+              selectedLetter !== 'ALL' ||
+              activeQuery) && (
               <button
                 type="button"
-                onClick={() => handleSelectPreset({ mode: 'feed', letter: 'ALL', genre: '', sort: 'popular' })}
-                className="mt-5 rounded-full bg-[#F1F1F1] px-5 py-2 text-xs font-bold text-[#0F0F0F] hover:bg-white cursor-pointer"
+                onClick={() => {
+                  setViewMode('vault');
+                  setSelectedLang('');
+                  setSelectedType('all');
+                  setSelectedEra('all');
+                  setSelectedLetter('ALL');
+                  setSearchInput('');
+                  setActiveQuery('');
+                  navigateTo('/');
+                }}
+                className="font-semibold text-[#F5A623] hover:underline cursor-pointer"
               >
-                Browse All Movies
+                Reset filters
               </button>
-            </div>
-          ) : (
-            <>
-              {/* ================= YOUTUBE WIDESCREEN VIDEO GRID ================= */}
-              <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-                {displayedMovies.map((movie) => {
-                  const saved = isFavorited('movie', movie.id);
-                  const swatch = getChannelAvatarSwatch(movie.title);
-                  const initial = movie.title.trim().slice(0, 1).toUpperCase() || 'M';
-                  const durationText = formatDurationLabel(movie);
-                  const genreSummary =
-                    movie.language === 'hi'
-                      ? `Hindi Cinema · ${movie.genres[0] || 'Movie'}`
-                      : ['ta', 'te', 'ml', 'kn'].includes(movie.language)
-                        ? `South Indian · ${movie.genres[0] || 'Movie'}`
-                        : movie.language === 'ko'
-                          ? `Korean Cinema · ${movie.genres[0] || 'Movie'}`
-                          : movie.language === 'ja' && movie.genreIds.includes(16)
-                            ? `Anime Feature · ${movie.genres[0] || 'Movie'}`
-                            : movie.genres.slice(0, 2).join(' · ') || 'Feature Film';
+            )}
+          </div>
+        )}
 
-                  return (
-                    <article key={movie.id} className="group flex flex-col">
-                      {/* 16:9 YouTube Widescreen Thumbnail */}
-                      <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#1F1F1F]">
+        {/* ================= BANNER / POSTER VAULT GRID ================= */}
+        {loading ? (
+          <div className={gridClassName} aria-label="Loading movies and series">
+            {Array.from({ length: cardStyle === 'banner' ? 12 : 18 }).map((_, idx) => (
+              <CardSkeleton key={idx} cardStyle={cardStyle} />
+            ))}
+          </div>
+        ) : displayedVault.length === 0 ? (
+          <div className="mt-8 flex flex-col items-center justify-center rounded-2xl border border-[#F8F5EF]/10 bg-[#141218] px-6 py-16 text-center">
+            <Film className="mb-3 h-10 w-10 text-[#F5A623]" />
+            <h3 className="font-display text-xl font-semibold text-[#F8F5EF]">
+              {viewMode === 'watchlater'
+                ? 'Your Watchlist is empty'
+                : viewMode === 'history'
+                  ? 'No watch history yet'
+                  : 'No matching movies or series found'}
+            </h3>
+            <p className="mt-1.5 max-w-md text-sm text-[#A8A196]">
+              {viewMode === 'vault'
+                ? 'Try clearing your language, type, era, or letter filter to explore all worldwide movies and series.'
+                : 'Save or watch any movie or series to see it here immediately.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setViewMode('vault');
+                setSelectedLang('');
+                setSelectedType('all');
+                setSelectedEra('all');
+                setSelectedLetter('ALL');
+                setSearchInput('');
+                setActiveQuery('');
+              }}
+              className="mt-5 rounded-full bg-[#F5A623] px-5 py-2 text-xs font-bold text-[#0B0A0E] hover:bg-[#FFB84D] cursor-pointer"
+            >
+              Browse All Worldwide
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className={gridClassName}>
+              {displayedVault.map((item) => {
+                const saved = isFavorited(item.mediaType, item.id);
+                const langLabel = formatLanguageLabel(item.language);
+                const kindLabel = item.mediaType === 'tv' ? 'Series' : 'Film';
+                const isBanner = cardStyle === 'banner';
+                return (
+                  <article key={`${item.mediaType}-${item.id}`} className="group flex flex-col">
+                    <div
+                      className={`relative w-full overflow-hidden rounded-xl bg-[#1D1A22] ring-1 ring-[#F8F5EF]/8 transition-all duration-300 group-hover:ring-[#F5A623]/65 group-hover:-translate-y-1 group-hover:shadow-[0_18px_40px_rgba(0,0,0,0.68)] ${
+                        isBanner ? 'aspect-video' : 'aspect-[2/3]'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handlePlay(item)}
+                        aria-label={`Watch ${item.title}`}
+                        className="block h-full w-full text-left cursor-pointer"
+                      >
+                        <PosterArtwork
+                          src={isBanner ? item.backdrop || item.poster : item.poster || item.backdrop}
+                          fallbackSrc={isBanner ? item.poster : item.backdrop}
+                          mediaId={item.id}
+                          mediaType={item.mediaType}
+                          alt={item.title}
+                          title={item.title}
+                          subtitle={`${kindLabel} · ${langLabel} · ${item.year}`}
+                          variant={isBanner ? 'backdrop' : 'poster'}
+                          className="transition-transform duration-500 group-hover:scale-[1.04]"
+                        />
+                      </button>
+
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0A0E]/88 via-transparent to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
+
+                      <div className="absolute right-2 top-2 flex items-center gap-1.5 opacity-95 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100">
                         <button
                           type="button"
-                          onClick={() => handlePlayMovie(movie)}
-                          aria-label={`Play ${movie.title}`}
-                          className="block h-full w-full text-left cursor-pointer"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleToggleSave(item);
+                          }}
+                          aria-label={saved ? 'Remove from Watchlist' : 'Save to Watchlist'}
+                          className={`flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition-colors cursor-pointer ${
+                            saved
+                              ? 'border-[#F5A623] bg-[#F5A623] text-[#0B0A0E]'
+                              : 'border-[#F8F5EF]/20 bg-[#0B0A0E]/75 text-[#F8F5EF] hover:border-[#F5A623]'
+                          }`}
                         >
-                          <PosterArtwork
-                            src={movie.backdrop || movie.poster}
-                            alt={movie.title}
-                            title={movie.title}
-                            subtitle={movie.year}
-                            variant="backdrop"
-                            className="transition-transform duration-300 group-hover:scale-[1.03]"
-                          />
+                          {saved ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                         </button>
-
-                        {/* Hover subtle cinema scrim + quick play & bookmark buttons */}
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
-
-                        <div className="absolute right-2 top-2 flex items-center gap-1.5 opacity-95 transition-opacity duration-200 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleFavorite(movie);
-                            }}
-                            title={saved ? 'Remove from Watch Later' : 'Save to Watch Later'}
-                            aria-label={saved ? 'Remove from Watch Later' : 'Save to Watch Later'}
-                            className="flex h-8 w-8 items-center justify-center rounded-md bg-black/85 text-white hover:bg-[#FF0000] cursor-pointer"
-                          >
-                            {saved ? <Check className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onInspect(movie);
-                            }}
-                            title="Movie Info & Trailer"
-                            aria-label="Movie Info"
-                            className="flex h-8 w-8 items-center justify-center rounded-md bg-black/85 text-white hover:bg-[#3EA6FF] hover:text-black cursor-pointer"
-                          >
-                            <Info className="h-4 w-4" />
-                          </button>
-                        </div>
-
-                        {/* Bottom-Left Quick Watch Indicator */}
                         <button
                           type="button"
-                          onClick={() => handlePlayMovie(movie)}
-                          className="absolute bottom-2 left-2 flex items-center gap-1 rounded bg-[#FF0000] px-2 py-0.5 text-[11px] font-bold text-white opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-100 cursor-pointer"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onInspect(item);
+                          }}
+                          aria-label={`Details for ${item.title}`}
+                          className="flex h-8 w-8 items-center justify-center rounded-full border border-[#F8F5EF]/20 bg-[#0B0A0E]/75 text-[#F8F5EF] backdrop-blur-md transition-colors hover:border-[#F5A623] cursor-pointer"
                         >
-                          <Play className="h-3 w-3 fill-white" />
-                          <span>PLAY</span>
-                        </button>
-
-                        {/* Signature YouTube Bottom-Right Timestamp Badge */}
-                        <span className="pointer-events-none absolute bottom-2 right-2 rounded bg-black/85 px-1.5 py-0.5 font-mono-num text-[11px] font-semibold text-white">
-                          {durationText}
-                        </span>
-                      </div>
-
-                      {/* YouTube Video Footer Metadata */}
-                      <div className="mt-3 flex items-start gap-3">
-                        {/* Channel Initial Avatar */}
-                        <button
-                          type="button"
-                          onClick={() => onInspect(movie)}
-                          title={`${movie.title} details`}
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display text-sm font-extrabold border border-white/10 transition-transform hover:scale-105 cursor-pointer ${swatch}`}
-                        >
-                          {initial}
-                        </button>
-
-                        {/* Clean Typographic Video Text */}
-                        <div className="min-w-0 flex-1">
-                          <button
-                            type="button"
-                            onClick={() => handlePlayMovie(movie)}
-                            className="block w-full text-left font-sans text-[15px] font-semibold leading-snug text-[#F1F1F1] line-clamp-2 hover:text-white cursor-pointer"
-                          >
-                            {movie.title}
-                          </button>
-                          <p className="mt-1 truncate text-[13px] text-[#AAAAAA]">{genreSummary}</p>
-                          <p className="mt-0.5 truncate font-mono-num text-[12px] text-[#AAAAAA]">
-                            ★ {movie.score} · {movie.year} · HD
-                          </p>
-                        </div>
-
-                        {/* Details Overflow Action */}
-                        <button
-                          type="button"
-                          onClick={() => onInspect(movie)}
-                          aria-label={`More details about ${movie.title}`}
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#AAAAAA] transition-colors hover:bg-[#272727] hover:text-white cursor-pointer"
-                        >
-                          <MoreVertical className="h-4 w-4" />
+                          <Info className="h-3.5 w-3.5" />
                         </button>
                       </div>
-                    </article>
-                  );
-                })}
 
-                {/* Progressive Loading Row Skeletons When Fetching Next Page */}
-                {loadingMore &&
-                  Array.from({ length: 4 }).map((_, idx) => <YouTubeSkeletonCard key={`more-${idx}`} />)}
-              </div>
+                      <button
+                        type="button"
+                        onClick={() => handlePlay(item)}
+                        aria-label={`Play ${item.title}`}
+                        className="absolute bottom-2.5 left-2.5 inline-flex h-8 items-center gap-1.5 rounded-full bg-[#F5A623] px-3.5 text-[11px] font-bold text-[#0B0A0E] opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 cursor-pointer"
+                      >
+                        <Play className="h-3 w-3 fill-current" />
+                        <span>{item.mediaType === 'tv' ? 'Watch Ep 1' : 'Watch'}</span>
+                      </button>
+                    </div>
 
-              {/* Infinite Scroll Sentinel + Manual Load More Trigger */}
-              {viewMode === 'feed' && (
-                <div ref={sentinelRef} className="mt-10 flex flex-col items-center justify-center gap-3">
-                  {hasMore ? (
                     <button
                       type="button"
-                      disabled={loadingMore}
-                      onClick={() => void loadNextPage()}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#303030] bg-[#181818] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F1F1F1] transition-colors hover:bg-[#272727] disabled:opacity-50 cursor-pointer"
+                      onClick={() => onInspect(item)}
+                      className="mt-2.5 line-clamp-1 text-left text-[13px] font-semibold text-[#F8F5EF] transition-colors group-hover:text-[#F5A623] cursor-pointer"
                     >
-                      {loadingMore ? (
-                        <span>Loading Next Batch...</span>
-                      ) : (
-                        <>
-                          <span>Load More Movies</span>
-                          <ChevronRight className="h-4 w-4 text-[#FF0000]" />
-                        </>
-                      )}
+                      {item.title}
                     </button>
-                  ) : (
-                    <p className="flex items-center gap-1.5 text-xs text-[#717171]">
-                      <Bookmark className="h-3.5 w-3.5" />
-                      <span>All available matching movies loaded</span>
+                    <p className="mt-0.5 truncate font-mono-num text-[11px] text-[#A8A196]">
+                      {kindLabel} · {langLabel} · {item.year} · ★ {item.score}
                     </p>
-                  )}
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      </div>
+                  </article>
+                );
+              })}
+
+              {loadingMore &&
+                Array.from({ length: cardStyle === 'banner' ? 4 : 6 }).map((_, idx) => (
+                  <CardSkeleton key={`more-${idx}`} cardStyle={cardStyle} />
+                ))}
+            </div>
+
+            {viewMode === 'vault' && (
+              <div ref={sentinelRef} className="mt-12 flex flex-col items-center justify-center gap-3">
+                {hasMore ? (
+                  <button
+                    type="button"
+                    disabled={loadingMore}
+                    onClick={() => void loadNextPage()}
+                    className="inline-flex h-11 items-center gap-2 rounded-full border border-[#F8F5EF]/15 bg-[#141218] px-7 text-xs font-semibold uppercase tracking-wider text-[#F8F5EF] transition-colors hover:border-[#F5A623] hover:text-[#F5A623] disabled:opacity-50 cursor-pointer"
+                  >
+                    {loadingMore ? (
+                      <span>Loading more titles…</span>
+                    ) : (
+                      <>
+                        <span>Load More Movies &amp; Series</span>
+                        <ChevronRight className="h-4 w-4 text-[#F5A623]" />
+                      </>
+                    )}
+                  </button>
+                ) : (
+                  <p className="flex items-center gap-1.5 text-xs text-[#A8A196]">
+                    <Bookmark className="h-3.5 w-3.5 text-[#F5A623]" />
+                    <span>All matching titles loaded</span>
+                  </p>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </section>
     </div>
   );
 }

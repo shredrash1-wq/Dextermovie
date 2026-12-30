@@ -1,68 +1,43 @@
-import {
-  Bell,
-  Bookmark,
-  ChevronDown,
-  Clapperboard,
-  Flame,
-  Globe,
-  Grid2x2,
-  Home,
-  LogOut,
-  Pencil,
-  Play,
-  Radio,
-  Search,
-  Sparkles,
-  Tv,
-  X,
-} from 'lucide-react';
+import { Bookmark, Clapperboard, Film, Globe, Home, Play, Search, X } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { fetchSearchTitles } from '../lib/api';
-import { openPlatformLauncher, PLATFORM_THEMES } from '../lib/platform';
-import {
-  enterKidsMode,
-  exitKidsMode,
-  getProfiles,
-  openProfileGate,
-  setActiveProfile,
-} from '../lib/profiles';
 import { buildPlayUrl, navigateTo, useAppLocation } from '../lib/router';
 import type { MediaSummary, StreamingPlatform, UserProfile } from '../shared/types';
-import { getHeroVaultItems } from '../shared/vaultCatalog';
 import PosterArtwork from './PosterArtwork';
-import ProfileAvatar from './ProfileAvatar';
 
 export const DEXTERX_LOGO_URL =
   '/assets/aistudio/F9DEF81A-35CB-4A1C-AAEF-2C7B6B97FF6D_cfa93277.png';
 
 interface NavbarProps {
-  platform: StreamingPlatform;
-  activeProfile: UserProfile;
+  platform?: StreamingPlatform;
+  activeProfile?: UserProfile;
   onInspect: (item: MediaSummary) => void;
 }
 
-export default function Navbar({ platform, activeProfile, onInspect }: NavbarProps) {
+const NAV_LINKS = [
+  { label: 'Discover', href: '/', matchType: '', matchLang: '' },
+  { label: 'Movies', href: '/?type=movie', matchType: 'movie', matchLang: '' },
+  { label: 'Series', href: '/?type=tv', matchType: 'tv', matchLang: '' },
+  { label: 'World', href: '/?lang=world', matchType: '', matchLang: 'world' },
+  { label: 'My List', href: '/my', matchPath: '/my' },
+];
+
+export default function Navbar({ onInspect }: NavbarProps) {
   const loc = useAppLocation();
-  const typeParam = loc.params.get('type') || '';
   const isHome = loc.pathname === '/';
-  const isKids = platform === 'netflix' && activeProfile.isKids;
-  const theme = PLATFORM_THEMES[platform];
+  const activeLang = (loc.params.get('lang') || '').toLowerCase();
+  const activeType = (loc.params.get('type') || '').toLowerCase();
 
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [quickQuery, setQuickQuery] = useState('');
   const [livePreview, setLivePreview] = useState<MediaSummary[]>([]);
   const [searchingLive, setSearchingLive] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
-  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-
-  const notifRef = useRef<HTMLDivElement>(null);
-  const profileRef = useRef<HTMLDivElement>(null);
-  const searchRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 28);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -71,31 +46,22 @@ export default function Navbar({ platform, activeProfile, onInspect }: NavbarPro
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+      if ((e.key === '/' || (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey))) && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
         e.preventDefault();
         setSearchOpen(true);
+      } else if (e.key === 'Escape' && searchOpen) {
+        setSearchOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [searchOpen]);
 
   useEffect(() => {
-    const onDocClick = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (notifRef.current && !notifRef.current.contains(target)) {
-        setNotifOpen(false);
-      }
-      if (profileRef.current && !profileRef.current.contains(target)) {
-        setProfileMenuOpen(false);
-      }
-      if (searchRef.current && !searchRef.current.contains(target) && !quickQuery.trim()) {
-        setSearchOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', onDocClick);
-    return () => document.removeEventListener('mousedown', onDocClick);
-  }, [quickQuery]);
+    if (searchOpen) {
+      window.setTimeout(() => inputRef.current?.focus(), 20);
+    }
+  }, [searchOpen]);
 
   useEffect(() => {
     const trimmed = quickQuery.trim();
@@ -108,10 +74,10 @@ export default function Navbar({ platform, activeProfile, onInspect }: NavbarPro
     let cancelled = false;
     setSearchingLive(true);
     const timer = window.setTimeout(() => {
-      fetchSearchTitles(trimmed, isKids, platform)
+      fetchSearchTitles(trimmed, false, 'allmovies')
         .then((res) => {
           if (!cancelled) {
-            setLivePreview(res.results.slice(0, 6));
+            setLivePreview(res.results.slice(0, 8));
           }
         })
         .catch(() => {})
@@ -124,915 +90,338 @@ export default function Navbar({ platform, activeProfile, onInspect }: NavbarPro
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [quickQuery, searchOpen, isKids, platform]);
+  }, [quickQuery, searchOpen]);
 
-  const catParam = loc.params.get('cat') || '';
-  const regionParam = loc.params.get('region') || '';
-
-  const navItems =
-    platform === 'sports'
-      ? [
-          {
-            label: 'All Live & Upcoming',
-            href: '/',
-            active: loc.pathname === '/' && !catParam,
-          },
-          {
-            label: 'Live Now',
-            href: '/?cat=live',
-            active: loc.pathname === '/' && catParam === 'live',
-          },
-          {
-            label: 'Football',
-            href: '/?cat=football',
-            active: loc.pathname === '/' && catParam === 'football',
-          },
-          {
-            label: 'Cricket',
-            href: '/?cat=cricket',
-            active: loc.pathname === '/' && catParam === 'cricket',
-          },
-        ]
-      : platform === 'worldchannels'
-        ? [
-            {
-              label: 'All Channels',
-              href: '/',
-              active: loc.pathname === '/' && !regionParam,
-            },
-            {
-              label: 'North America',
-              href: '/?region=North%20America',
-              active: loc.pathname === '/' && regionParam === 'North America',
-            },
-            {
-              label: 'UK & Europe',
-              href: '/?region=UK%20%26%20Europe',
-              active: loc.pathname === '/' && regionParam === 'UK & Europe',
-            },
-            {
-              label: 'Asia & Cricket',
-              href: '/?region=Asia%20%26%20Cricket',
-              active: loc.pathname === '/' && regionParam === 'Asia & Cricket',
-            },
-            {
-              label: 'Global',
-              href: '/?region=Global',
-              active: loc.pathname === '/' && regionParam === 'Global',
-            },
-          ]
-      : platform === 'allmovies'
-        ? [
-            { label: 'All Movies A–Z', href: '/', active: loc.pathname === '/' },
-            { label: 'Watch Later', href: '/my', active: loc.pathname === '/my' },
-          ]
-      : platform === 'crunchyroll'
-        ? [
-          { label: 'Home', href: '/', active: loc.pathname === '/' },
-          {
-            label: 'Anime Series',
-            href: '/discover?type=tv',
-            active: loc.pathname === '/discover' && typeParam === 'tv',
-          },
-          {
-            label: 'Anime Movies',
-            href: '/discover?type=movie',
-            active: loc.pathname === '/discover' && typeParam === 'movie',
-          },
-          {
-            label: 'Top Anime',
-            href: '/curated/crunchyroll-top-anime',
-            active: loc.pathname.startsWith('/curated'),
-          },
-          { label: 'Watchlist', href: '/my', active: loc.pathname === '/my' },
-          {
-            label: 'All Anime',
-            href: '/discover?type=all',
-            active: loc.pathname === '/discover' && (typeParam === 'all' || !typeParam),
-          },
-        ]
-      : platform === 'prime'
-        ? [
-            { label: 'Home', href: '/', active: loc.pathname === '/' },
-            {
-              label: 'Movies',
-              href: '/discover?type=movie',
-              active: loc.pathname === '/discover' && typeParam === 'movie',
-            },
-            {
-              label: 'TV Shows',
-              href: '/discover?type=tv',
-              active: loc.pathname === '/discover' && typeParam === 'tv',
-            },
-            {
-              label: 'Amazon Originals',
-              href: '/curated/prime-originals',
-              active: loc.pathname.startsWith('/curated'),
-            },
-            {
-              label: 'Hindi Originals',
-              href: '/discover?type=hindi',
-              active: loc.pathname === '/discover' && typeParam === 'hindi',
-            },
-            { label: 'My Stuff', href: '/my', active: loc.pathname === '/my' },
-            {
-              label: 'All Prime',
-              href: '/discover?type=all',
-              active: loc.pathname === '/discover' && (typeParam === 'all' || !typeParam),
-            },
-          ]
-        : isKids
-          ? [
-              { label: 'Home', href: '/', active: loc.pathname === '/' },
-              {
-                label: 'Kids Movies',
-                href: '/discover?type=kids&media=movie',
-                active: loc.pathname === '/discover' && loc.params.get('media') !== 'tv',
-              },
-              {
-                label: 'Cartoons & TV',
-                href: '/discover?type=kids&media=tv',
-                active: loc.pathname === '/discover' && loc.params.get('media') === 'tv',
-              },
-              {
-                label: 'All Kids',
-                href: '/discover?type=kids',
-                active:
-                  loc.pathname === '/discover' &&
-                  typeParam === 'kids' &&
-                  !loc.params.get('media'),
-              },
-              { label: 'My List', href: '/my', active: loc.pathname === '/my' },
-            ]
-          : [
-              { label: 'Home', href: '/', active: loc.pathname === '/' },
-              {
-                label: 'TV Shows',
-                href: '/discover?type=tv',
-                active: loc.pathname === '/discover' && typeParam === 'tv',
-              },
-              {
-                label: 'Movies',
-                href: '/discover?type=movie',
-                active: loc.pathname === '/discover' && typeParam === 'movie',
-              },
-              {
-                label: 'Only on Netflix',
-                href: '/curated/netflix-exclusives',
-                active: loc.pathname.startsWith('/curated'),
-              },
-              {
-                label: 'Hindi',
-                href: '/discover?type=hindi',
-                active: loc.pathname === '/discover' && typeParam === 'hindi',
-              },
-              {
-                label: 'Anime',
-                href: '/discover?type=anime',
-                active: loc.pathname === '/discover' && typeParam === 'anime',
-              },
-              { label: 'My List', href: '/my', active: loc.pathname === '/my' },
-              {
-                label: 'All Movies',
-                href: '/discover?type=all',
-                active: loc.pathname === '/discover' && (typeParam === 'all' || !typeParam),
-              },
-            ];
-
-  const handleQuickSearch = (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const q = quickQuery.trim();
-    if (platform === 'allmovies') {
-      navigateTo(q ? `/?q=${encodeURIComponent(q)}` : '/');
-      setSearchOpen(false);
-      return;
-    }
-    if (q) {
-      navigateTo(`/search?q=${encodeURIComponent(q)}`);
-      setSearchOpen(false);
-    } else {
-      navigateTo('/search');
-    }
+    setSearchOpen(false);
+    navigateTo(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
   };
-
-  const notifications = getHeroVaultItems(isKids, platform).slice(0, 5);
-  const profiles = getProfiles(platform);
 
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-colors duration-300 ${
+        className={`fixed left-0 right-0 top-0 z-40 transition-all duration-300 ${
           scrolled || !isHome
-            ? 'bg-[var(--dx-bg)] shadow-[0_8px_24px_rgba(0,0,0,0.65)] border-b border-white/5'
-            : 'bg-gradient-to-b from-black/85 via-black/45 to-transparent'
+            ? 'border-b border-[#F8F5EF]/10 bg-[#0B0A0E]/92 backdrop-blur-xl'
+            : 'bg-gradient-to-b from-[#0B0A0E]/90 via-[#0B0A0E]/40 to-transparent'
         }`}
       >
-        <div className="flex h-[68px] w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-12">
-          {/* Left: Platform Brand Lockup + Desktop Links */}
-          <div className="flex items-center gap-6 min-w-0">
-            <a
-              href="/"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateTo('/');
-              }}
-              className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus:outline-none"
-            >
-              <img
-                src={DEXTERX_LOGO_URL}
-                alt="Dexterx Cenima crest"
-                referrerPolicy="no-referrer"
-                className="h-8 w-8 sm:h-9 sm:w-9 rounded border border-white/15 object-cover"
-              />
-              {platform === 'sports' ? (
-                <div className="flex items-center gap-2">
-                  <span className="font-display text-lg sm:text-xl font-black tracking-tight text-white">
-                    DEXTERX <span className="text-[#10B981]">SPORTS</span>
-                  </span>
-                  <span className="hidden sm:inline-flex items-center gap-1 rounded bg-[#10B981]/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#10B981]">
-                    LIVE &amp; UPCOMING
-                  </span>
-                </div>
-              ) : platform === 'worldchannels' ? (
-                <div className="flex items-center gap-2">
-                  <span className="font-display text-lg sm:text-xl font-black tracking-tight text-white">
-                    LIVE WORLD <span className="text-[#A78BFA]">CHANNEL</span>
-                  </span>
-                  <span className="hidden sm:inline-flex items-center gap-1 rounded bg-[#8B5CF6]/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
-                    GLOBAL TV
-                  </span>
-                </div>
-              ) : platform === 'allmovies' ? (
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex h-6 w-8 items-center justify-center rounded-md bg-[#FF0000]">
-                    <Play className="h-3.5 w-3.5 fill-white text-white" />
-                  </span>
-                  <span className="font-display text-lg sm:text-xl font-black tracking-tight text-white">
-                    ALL <span className="text-[#FF0000]">MOVIES</span>
-                  </span>
-                  <span className="hidden sm:inline-flex items-center rounded bg-[#272727] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/80">
-                    A–Z
-                  </span>
-                </div>
-              ) : platform === 'prime' ? (
-                <div className="flex items-center gap-1.5">
-                  <span className="font-display text-lg sm:text-xl font-black tracking-tight text-white">
-                    prime <span className="font-normal text-[#00A8E1]">video</span>
-                  </span>
-                  <span className="hidden sm:inline rounded bg-[#00A8E1]/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#00A8E1]">
-                    DEXTERX
-                  </span>
-                </div>
-              ) : platform === 'crunchyroll' ? (
-                <div className="flex items-center gap-1.5">
-                  <span className="font-display text-lg sm:text-xl font-black tracking-tight text-[#F47521]">
-                    crunchyroll
-                  </span>
-                  <span className="hidden sm:inline rounded bg-[#F47521]/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F47521]">
-                    ANIME
-                  </span>
-                </div>
-              ) : (
-                <span className="font-display text-lg sm:text-xl font-black tracking-tight text-[#E50914]">
-                  DEXTERX <span className="text-white font-extrabold">CENIMA</span>
-                </span>
-              )}
+        <div className="mx-auto flex h-[70px] w-full max-w-[1480px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+          {/* Zone 1: Wordmark */}
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateTo('/');
+            }}
+            className="flex shrink-0 items-center gap-2.5 whitespace-nowrap focus:outline-none"
+          >
+            <img
+              src={DEXTERX_LOGO_URL}
+              alt="Dexterx Cenima"
+              referrerPolicy="no-referrer"
+              className="h-8 w-8 rounded-md border border-[#F5A623]/35 object-cover"
+            />
+            <span className="font-display text-lg font-semibold tracking-tight text-[#F8F5EF] sm:text-xl">
+              Dexterx <span className="text-[#F5A623]">Cenima</span>
+            </span>
+          </a>
 
-              {isKids && (
-                <span className="ml-1 rounded bg-sky-500 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
-                  KIDS
-                </span>
-              )}
-            </a>
-
-            <nav className="hidden lg:flex items-center gap-5" aria-label="Primary Navigation">
-              {navItems.map((item) => (
+          {/* Zone 2: Clean 5-Link Navigation */}
+          <nav className="hidden items-center gap-7 md:flex" aria-label="Primary Navigation">
+            {NAV_LINKS.map((link) => {
+              const active = link.matchPath
+                ? loc.pathname === link.matchPath
+                : isHome &&
+                  activeLang === (link.matchLang || '') &&
+                  activeType === (link.matchType || '');
+              return (
                 <a
-                  key={item.href}
-                  href={item.href}
+                  key={link.label}
+                  href={link.href}
                   onClick={(e) => {
                     e.preventDefault();
-                    navigateTo(item.href);
+                    navigateTo(link.href);
                   }}
-                  className={`text-[13px] whitespace-nowrap shrink-0 transition-colors ${
-                    item.active
-                      ? platform === 'sports'
-                        ? 'font-bold text-[#10B981]'
-                        : platform === 'worldchannels'
-                          ? 'font-bold text-[#A78BFA]'
-                          : platform === 'allmovies'
-                            ? 'font-bold text-[#FF0000]'
-                            : platform === 'prime'
-                              ? 'font-bold text-[#00A8E1]'
-                              : platform === 'crunchyroll'
-                                ? 'font-bold text-[#F47521]'
-                                : 'font-bold text-white'
-                      : 'font-normal text-[#e5e5e5] hover:text-[#b3b3b3]'
+                  className={`relative shrink-0 whitespace-nowrap py-1 text-[13px] tracking-wide transition-colors ${
+                    active
+                      ? 'font-semibold text-[#F5A623]'
+                      : 'font-medium text-[#F8F5EF]/80 hover:text-[#F8F5EF]'
                   }`}
                 >
-                  {item.label}
+                  {link.label}
+                  {active && (
+                    <span className="absolute -bottom-[22px] left-0 right-0 h-[2px] bg-[#F5A623]" />
+                  )}
                 </a>
-              ))}
-            </nav>
-          </div>
+              );
+            })}
+          </nav>
 
-          {/* Right: Search, Switch App, Kids Toggle (Netflix), Notifications, Profile */}
-          <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
-            {/* Desktop Instant Search (hidden in Sports, Live World Channel & All Movies which have dedicated live search bars) */}
-            {platform !== 'sports' && platform !== 'worldchannels' && platform !== 'allmovies' && (
-              <div className="relative hidden md:flex items-center" ref={searchRef}>
-                {searchOpen ? (
-                  <div className="relative">
-                    <form
-                      onSubmit={handleQuickSearch}
-                      className="flex items-center border border-white bg-black/95 px-2.5 py-1.5 shadow-2xl rounded-[4px]"
-                    >
-                      <Search className="mr-2 h-4 w-4 text-white shrink-0" />
-                      <input
-                        type="text"
-                        autoFocus
-                        value={quickQuery}
-                        onChange={(e) => setQuickQuery(e.target.value)}
-                        placeholder={
-                          platform === 'crunchyroll'
-                            ? 'Search anime: Solo Leveling, Demon Slayer...'
-                            : isKids
-                              ? 'Cartoons, kids movies...'
-                              : platform === 'prime'
-                                ? 'Search Prime: The Boys, Mirzapur, Fallout...'
-                                : 'Titles, people, genres'
-                        }
-                        className="w-60 bg-transparent text-xs text-white placeholder:text-[#8c8c8c] focus:outline-none"
-                      />
-                      <button
-                        type="button"
-                        aria-label="Close search"
-                        onClick={() => {
-                          setSearchOpen(false);
-                          setQuickQuery('');
-                        }}
-                        className="ml-1 text-neutral-300 hover:text-white cursor-pointer"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </form>
-
-                    {quickQuery.trim().length >= 2 && (
-                      <div className="absolute right-0 top-10 w-[340px] border border-white/15 bg-[var(--dx-surface)] shadow-[0_20px_60px_rgba(0,0,0,0.95)]">
-                        {searchingLive ? (
-                          <div className="p-4 text-xs text-[#b3b3b3]">Searching {theme.name}...</div>
-                        ) : livePreview.length === 0 ? (
-                          <div className="p-4 text-xs text-[#b3b3b3]">
-                            No matches on {theme.name} for &ldquo;{quickQuery}&rdquo;
-                          </div>
-                        ) : (
-                          <div className="divide-y divide-white/10">
-                            {livePreview.map((item) => (
-                              <div
-                                key={`quick-${item.mediaType}-${item.id}`}
-                                onClick={() => {
-                                  setSearchOpen(false);
-                                  onInspect(item);
-                                }}
-                                className="flex items-center gap-3 px-3 py-2 hover:bg-[var(--dx-surface-elevated)] cursor-pointer"
-                              >
-                                <div className="h-11 w-20 shrink-0 overflow-hidden rounded-[2px] bg-[#222]">
-                                  <PosterArtwork
-                                    src={item.backdrop || item.poster}
-                                    alt={item.title}
-                                    title={item.title}
-                                    variant="backdrop"
-                                  />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <p className="truncate text-xs font-semibold text-white">
-                                    {item.title}
-                                  </p>
-                                  <p className="text-[11px] text-[#808080]">
-                                    {item.year} · {item.mediaType === 'tv' ? 'Series' : 'Film'}
-                                  </p>
-                                </div>
-                                <button
-                                  type="button"
-                                  aria-label={`Play ${item.title}`}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setSearchOpen(false);
-                                    navigateTo(
-                                      buildPlayUrl({
-                                        tmdbId: item.id,
-                                        mediaType: item.mediaType,
-                                        title: item.title,
-                                        year: item.year,
-                                        poster: item.poster,
-                                        score: item.score,
-                                      }),
-                                    );
-                                  }}
-                                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/60 bg-black/50 text-white hover:bg-white hover:text-black cursor-pointer"
-                                >
-                                  <Play className="h-3 w-3 fill-current" />
-                                </button>
-                              </div>
-                            ))}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const q = quickQuery.trim();
-                                setSearchOpen(false);
-                                navigateTo(`/search?q=${encodeURIComponent(q)}`);
-                              }}
-                              className="w-full py-2.5 text-center text-xs font-bold text-[var(--dx-accent)] hover:bg-[var(--dx-surface-elevated)] cursor-pointer"
-                            >
-                              See all results for &ldquo;{quickQuery.trim()}&rdquo; →
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    aria-label="Search"
-                    onClick={() => setSearchOpen(true)}
-                    className="flex h-9 w-9 items-center justify-center text-white hover:text-[#b3b3b3] transition-colors cursor-pointer"
-                  >
-                    <Search className="h-5 w-5" />
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* Switch Universe Button (Netflix / Prime / Crunchyroll) */}
+          {/* Zone 3: Single Compact Search Trigger */}
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
-              onClick={() => openPlatformLauncher()}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:border-[var(--dx-accent)] hover:bg-[var(--dx-accent)] whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search movies and series"
+              className="inline-flex h-10 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full border border-[#F8F5EF]/15 bg-[#141218]/80 px-4 text-xs font-medium text-[#A8A196] transition-colors hover:border-[#F5A623]/60 hover:text-[#F8F5EF] cursor-pointer"
             >
-              <Grid2x2 className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Switch App</span>
-              <span className="sm:hidden">Apps</span>
+              <Search className="h-3.5 w-3.5 text-[#F5A623]" />
+              <span className="hidden sm:inline">Search movies &amp; series…</span>
+              <span className="hidden rounded border border-[#F8F5EF]/15 px-1.5 py-0.5 font-mono-num text-[10px] text-[#A8A196] lg:inline">
+                /
+              </span>
             </button>
-
-            {/* Kids Quick Toggle (Netflix only) */}
-            {platform === 'netflix' &&
-              (isKids ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    exitKidsMode();
-                    navigateTo('/');
-                  }}
-                  className="inline-flex h-8 items-center gap-1.5 rounded bg-[#E50914] px-3 text-xs font-bold text-white transition-colors hover:bg-[#f40612] whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  <span>Exit Kids</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    enterKidsMode();
-                    navigateTo('/');
-                  }}
-                  className="hidden sm:inline-block text-[13px] font-medium text-[#e5e5e5] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Kids
-                </button>
-              ))}
-
-            {/* Notification Bell & Profile Avatar (Hidden in zero-login Sports, Live World Channel & All Movies) */}
-            {platform !== 'sports' && platform !== 'worldchannels' && platform !== 'allmovies' && (
-              <>
-                <div className="relative hidden sm:block" ref={notifRef}>
-                  <button
-                    type="button"
-                    aria-label="New arrivals notifications"
-                    onClick={() => setNotifOpen((prev) => !prev)}
-                    className="relative flex h-9 w-9 items-center justify-center text-white hover:text-[#b3b3b3] cursor-pointer"
-                  >
-                    <Bell className="h-5 w-5" />
-                    <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[var(--dx-accent)]" />
-                  </button>
-
-                  {notifOpen && (
-                    <div className="absolute right-0 top-12 w-80 border border-white/15 bg-black/95 shadow-2xl">
-                      <div className="border-b border-white/10 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#b3b3b3]">
-                        {platform === 'crunchyroll'
-                          ? 'Latest Anime Simulcasts'
-                          : platform === 'prime'
-                            ? 'New on Prime Video'
-                            : isKids
-                              ? 'New for Kids'
-                              : 'New Arrivals on Netflix'}
-                      </div>
-                      <div className="max-h-80 overflow-y-auto divide-y divide-white/10">
-                        {notifications.map((item) => (
-                          <button
-                            key={`notif-${item.mediaType}-${item.id}`}
-                            type="button"
-                            onClick={() => {
-                              setNotifOpen(false);
-                              onInspect(item);
-                            }}
-                            className="flex w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-white/10 cursor-pointer"
-                          >
-                            <div className="h-12 w-20 shrink-0 overflow-hidden rounded bg-[#222]">
-                              <PosterArtwork
-                                src={item.backdrop || item.poster}
-                                alt={item.title}
-                                title={item.title}
-                                variant="backdrop"
-                              />
-                            </div>
-                            <div className="min-w-0">
-                              <p className="truncate text-xs font-semibold text-white">{item.title}</p>
-                              <p className="text-[11px] text-[#808080]">
-                                {theme.shortName} · {item.year}
-                              </p>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Profile Avatar Dropdown */}
-                <div className="relative" ref={profileRef}>
-                  <button
-                    type="button"
-                    onClick={() => setProfileMenuOpen((prev) => !prev)}
-                    aria-label={`Active profile: ${activeProfile.name}`}
-                    className="flex items-center gap-1.5 cursor-pointer focus:outline-none"
-                  >
-                    <ProfileAvatar
-                      avatarId={activeProfile.avatarId}
-                      name={activeProfile.name}
-                      size="sm"
-                      className={platform === 'prime' ? '!rounded-full ring-1 ring-[#00A8E1]' : ''}
-                    />
-                    <ChevronDown
-                      className={`h-4 w-4 text-white transition-transform duration-200 ${
-                        profileMenuOpen ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </button>
-
-                  {profileMenuOpen && (
-                    <div className="absolute right-0 top-11 w-56 border border-white/15 bg-black/95 py-2 shadow-2xl">
-                      <div className="space-y-1 px-2 pb-2 border-b border-white/10">
-                        {profiles.map((p) => (
-                          <button
-                            key={p.id}
-                            type="button"
-                            onClick={() => {
-                              setActiveProfile(p.id, true, platform);
-                              setProfileMenuOpen(false);
-                              navigateTo('/');
-                            }}
-                            className={`flex w-full items-center gap-2.5 rounded px-2 py-1.5 text-left text-xs transition-colors hover:underline cursor-pointer ${
-                              p.id === activeProfile.id
-                                ? 'font-bold text-white bg-white/10'
-                                : 'text-[#e5e5e5]'
-                            }`}
-                          >
-                            <ProfileAvatar
-                              avatarId={p.avatarId}
-                              name={p.name}
-                              size="xs"
-                              className={platform === 'prime' ? '!rounded-full' : ''}
-                            />
-                            <span className="truncate flex-1">{p.name}</span>
-                            {p.isKids && (
-                              <span className="text-[10px] font-bold uppercase text-sky-400">Kids</span>
-                            )}
-                          </button>
-                        ))}
-                      </div>
-
-                      <div className="pt-1.5 px-2 space-y-1 text-xs text-[#e5e5e5]">
-                        {platform !== 'crunchyroll' && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setProfileMenuOpen(false);
-                              openProfileGate();
-                            }}
-                            className="flex w-full items-center gap-2.5 rounded px-2 py-1.5 hover:bg-white/10 cursor-pointer"
-                          >
-                            <Pencil className="h-3.5 w-3.5 text-[#b3b3b3]" />
-                            <span>Manage Profiles</span>
-                          </button>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setProfileMenuOpen(false);
-                            openPlatformLauncher();
-                          }}
-                          className="flex w-full items-center gap-2.5 rounded px-2 py-1.5 font-semibold text-[var(--dx-accent)] hover:bg-white/10 cursor-pointer"
-                        >
-                          <Grid2x2 className="h-3.5 w-3.5" />
-                          <span>Switch Streaming App</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setProfileMenuOpen(false);
-                            navigateTo('/my');
-                          }}
-                          className="flex w-full items-center gap-2.5 rounded px-2 py-1.5 hover:bg-white/10 cursor-pointer"
-                        >
-                          <Bookmark className="h-3.5 w-3.5 text-[#b3b3b3]" />
-                          <span>
-                            {platform === 'crunchyroll'
-                              ? 'Watchlist'
-                              : platform === 'prime'
-                                ? 'My Stuff'
-                                : `My List (${activeProfile.name})`}
-                          </span>
-                        </button>
-
-                        {isKids && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setProfileMenuOpen(false);
-                              exitKidsMode();
-                              navigateTo('/');
-                            }}
-                            className="flex w-full items-center gap-2.5 rounded px-2 py-1.5 text-[#E50914] font-semibold hover:bg-white/10 cursor-pointer"
-                          >
-                            <LogOut className="h-3.5 w-3.5" />
-                            <span>Exit Kids Mode</span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
           </div>
         </div>
       </header>
 
-      {/* ================= PHONE CURVED FLOATING BOTTOM DOCK ================= */}
+      {/* Instant Full-Screen Cinema Search Overlay */}
+      {searchOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center bg-[#0B0A0E]/88 p-4 pt-16 backdrop-blur-xl sm:pt-24"
+          onClick={() => setSearchOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search movies"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[#F8F5EF]/12 bg-[#141218] shadow-[0_32px_90px_rgba(0,0,0,0.9)]"
+          >
+            <form onSubmit={handleSubmit} className="flex items-center border-b border-[#F8F5EF]/10 px-4">
+              <Search className="h-5 w-5 shrink-0 text-[#F5A623]" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={quickQuery}
+                onChange={(e) => setQuickQuery(e.target.value)}
+                placeholder="Search any movie, web series, anime, or language…"
+                className="h-14 flex-1 bg-transparent px-3 text-sm text-[#F8F5EF] placeholder:text-[#A8A196] focus:outline-none sm:text-base"
+              />
+              {quickQuery && (
+                <button
+                  type="button"
+                  onClick={() => setQuickQuery('')}
+                  aria-label="Clear search"
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-[#A8A196] hover:bg-white/5 hover:text-[#F8F5EF] cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setSearchOpen(false)}
+                className="ml-1 shrink-0 rounded-md px-2.5 py-1 text-xs font-medium text-[#A8A196] hover:bg-white/5 hover:text-[#F8F5EF] cursor-pointer"
+              >
+                Esc
+              </button>
+            </form>
+
+            <div className="max-h-[60vh] overflow-y-auto p-3">
+              {quickQuery.trim().length < 2 ? (
+                <div className="px-3 py-6">
+                  <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A8A196]">
+                    Popular searches
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      'Ramayana',
+                      'King',
+                      'Squid Game',
+                      'Money Heist',
+                      'Mirzapur',
+                      'Purna Bahadur Ko Sarangi',
+                      'Spider-Man',
+                      'Solo Leveling',
+                    ].map((term) => (
+                      <button
+                        key={term}
+                        type="button"
+                        onClick={() => setQuickQuery(term)}
+                        className="rounded-full border border-[#F8F5EF]/12 bg-[#1D1A22] px-3.5 py-1.5 text-xs font-medium text-[#F8F5EF]/90 transition-colors hover:border-[#F5A623]/60 hover:text-[#F5A623] cursor-pointer"
+                      >
+                        {term}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : searchingLive ? (
+                <div className="px-4 py-8 text-center text-sm text-[#A8A196]">
+                  Searching worldwide movies, series &amp; anime…
+                </div>
+              ) : livePreview.length === 0 ? (
+                <div className="px-4 py-8 text-center text-sm text-[#A8A196]">
+                  No titles found for &ldquo;{quickQuery}&rdquo;. Press Enter to browse full search.
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  {livePreview.map((item) => {
+                    const langMap: Record<string, string> = {
+                      hi: 'Hindi',
+                      ne: 'Nepali',
+                      en: 'English',
+                      ko: 'Korean',
+                      ja: 'Japanese',
+                      es: 'Spanish',
+                      fr: 'French',
+                      de: 'German',
+                      zh: 'Chinese',
+                      tr: 'Turkish',
+                      it: 'Italian',
+                      pt: 'Portuguese',
+                      ar: 'Arabic',
+                      ru: 'Russian',
+                      th: 'Thai',
+                      id: 'Indonesian',
+                      ta: 'Tamil',
+                      te: 'Telugu',
+                      ml: 'Malayalam',
+                      kn: 'Kannada',
+                    };
+                    const langLabel = langMap[item.language] || item.language.toUpperCase();
+                    const kindLabel = item.mediaType === 'tv' ? 'Series' : 'Film';
+                    return (
+                      <div
+                        key={`ov-${item.mediaType}-${item.id}`}
+                        onClick={() => {
+                          setSearchOpen(false);
+                          onInspect(item);
+                        }}
+                        className="flex items-center gap-3.5 rounded-xl p-2 transition-colors hover:bg-[#1D1A22] cursor-pointer"
+                      >
+                        <div className="h-12 w-20 shrink-0 overflow-hidden rounded-md bg-[#26222C]">
+                          <PosterArtwork
+                            src={item.backdrop || item.poster}
+                            fallbackSrc={item.poster}
+                            mediaId={item.id}
+                            mediaType={item.mediaType}
+                            alt={item.title}
+                            title={item.title}
+                            variant="backdrop"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-[#F8F5EF]">
+                            {item.title}
+                          </p>
+                          <p className="mt-0.5 font-mono-num text-xs text-[#A8A196]">
+                            {kindLabel} · {langLabel} · {item.year} · ★ {item.score}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          aria-label={`Play ${item.title}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSearchOpen(false);
+                            navigateTo(
+                              buildPlayUrl({
+                                tmdbId: item.id,
+                                mediaType: item.mediaType,
+                                title: item.title,
+                                year: item.year,
+                                poster: item.poster || item.backdrop,
+                                score: item.score,
+                                season: item.mediaType === 'tv' ? 1 : undefined,
+                                episode: item.mediaType === 'tv' ? 1 : undefined,
+                                lang:
+                                  item.language === 'hi' || item.language === 'ne'
+                                    ? item.language
+                                    : 'en',
+                              }),
+                            );
+                          }}
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F5A623] text-[#0B0A0E] transition-transform hover:scale-105 cursor-pointer"
+                        >
+                          <Play className="h-4 w-4 fill-current" />
+                        </button>
+                      </div>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const q = quickQuery.trim();
+                      setSearchOpen(false);
+                      navigateTo(`/search?q=${encodeURIComponent(q)}`);
+                    }}
+                    className="mt-2 w-full rounded-xl bg-[#1D1A22] py-2.5 text-center text-xs font-semibold text-[#F5A623] transition-colors hover:bg-[#26222C] cursor-pointer"
+                  >
+                    See all results for &ldquo;{quickQuery.trim()}&rdquo; →
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Bottom Navigation Bar */}
       <nav
-        aria-label="Mobile Curved Navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 md:hidden"
+        aria-label="Mobile Navigation"
+        className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#F8F5EF]/10 bg-[#0B0A0E]/95 backdrop-blur-xl md:hidden"
       >
-        {platform === 'sports' ? (
-          <div className="relative mx-auto flex h-16 w-full items-center justify-around rounded-t-[28px] border-t border-emerald-500/20 bg-[var(--dx-bg)]/96 px-2 pb-1 backdrop-blur-xl shadow-[0_-12px_36px_rgba(0,0,0,0.85)]">
-            <button
-              type="button"
-              onClick={() => navigateTo('/')}
-              className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap ${
-                !catParam ? 'text-[#10B981]' : 'text-[#808080]'
-              }`}
-            >
-              <Home className="h-5 w-5" />
-              <span>All</span>
-            </button>
+        <div className="mx-auto flex h-16 max-w-md items-center justify-around px-2">
+          <button
+            type="button"
+            onClick={() => navigateTo('/')}
+            className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap cursor-pointer ${
+              isHome && !activeLang && !activeType ? 'text-[#F5A623]' : 'text-[#A8A196]'
+            }`}
+          >
+            <Home className="h-5 w-5" />
+            <span>Discover</span>
+          </button>
 
-            <button
-              type="button"
-              onClick={() => navigateTo('/?cat=live')}
-              className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap ${
-                catParam === 'live' ? 'text-[#10B981]' : 'text-[#808080]'
-              }`}
-            >
-              <Radio className="h-5 w-5" />
-              <span>Live</span>
-            </button>
+          <button
+            type="button"
+            onClick={() => navigateTo('/?type=tv')}
+            className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap cursor-pointer ${
+              isHome && activeType === 'tv' ? 'text-[#F5A623]' : 'text-[#A8A196]'
+            }`}
+          >
+            <Film className="h-5 w-5" />
+            <span>Series</span>
+          </button>
 
-            <button
-              type="button"
-              aria-label="Switch Streaming App"
-              onClick={() => openPlatformLauncher()}
-              className="-mt-7 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-4 border-[var(--dx-bg)] bg-[#10B981] text-[#04140E] shadow-[0_6px_24px_rgba(16,185,129,0.5)] transition-transform active:scale-95"
-            >
-              <Grid2x2 className="h-6 w-6" />
-            </button>
+          <button
+            type="button"
+            aria-label="Search movies and series"
+            onClick={() => setSearchOpen(true)}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F5A623] text-[#0B0A0E] shadow-[0_6px_20px_rgba(245,166,35,0.4)] cursor-pointer"
+          >
+            <Search className="h-5 w-5" />
+          </button>
 
-            <button
-              type="button"
-              onClick={() => navigateTo('/?cat=football')}
-              className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap ${
-                catParam === 'football' ? 'text-[#10B981]' : 'text-[#808080]'
-              }`}
-            >
-              <Flame className="h-5 w-5" />
-              <span>Football</span>
-            </button>
+          <button
+            type="button"
+            onClick={() => navigateTo('/?lang=world')}
+            className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap cursor-pointer ${
+              isHome && activeLang === 'world' ? 'text-[#F5A623]' : 'text-[#A8A196]'
+            }`}
+          >
+            <Globe className="h-5 w-5" />
+            <span>World</span>
+          </button>
 
-            <button
-              type="button"
-              onClick={() => navigateTo('/?cat=cricket')}
-              className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap ${
-                catParam === 'cricket' ? 'text-[#10B981]' : 'text-[#808080]'
-              }`}
-            >
-              <Sparkles className="h-5 w-5" />
-              <span>Cricket</span>
-            </button>
-          </div>
-        ) : platform === 'worldchannels' ? (
-          <div className="relative mx-auto flex h-16 w-full items-center justify-around rounded-t-[28px] border-t border-violet-500/25 bg-[var(--dx-bg)]/96 px-2 pb-1 backdrop-blur-xl shadow-[0_-12px_36px_rgba(0,0,0,0.85)]">
-            <button
-              type="button"
-              onClick={() => navigateTo('/')}
-              className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap ${
-                !regionParam ? 'text-[#A78BFA]' : 'text-[#808080]'
-              }`}
-            >
-              <Tv className="h-5 w-5" />
-              <span>All TV</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigateTo('/?region=Asia%20%26%20Cricket')}
-              className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap ${
-                regionParam === 'Asia & Cricket' ? 'text-[#A78BFA]' : 'text-[#808080]'
-              }`}
-            >
-              <Flame className="h-5 w-5" />
-              <span>Asia</span>
-            </button>
-
-            <button
-              type="button"
-              aria-label="Switch Streaming App"
-              onClick={() => openPlatformLauncher()}
-              className="-mt-7 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-4 border-[var(--dx-bg)] bg-[#8B5CF6] text-white shadow-[0_6px_24px_rgba(139,92,246,0.55)] transition-transform active:scale-95"
-            >
-              <Grid2x2 className="h-6 w-6" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigateTo('/?region=UK%20%26%20Europe')}
-              className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap ${
-                regionParam === 'UK & Europe' ? 'text-[#A78BFA]' : 'text-[#808080]'
-              }`}
-            >
-              <Radio className="h-5 w-5" />
-              <span>Europe</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigateTo('/?region=Global')}
-              className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap ${
-                regionParam === 'Global' ? 'text-[#A78BFA]' : 'text-[#808080]'
-              }`}
-            >
-              <Globe className="h-5 w-5" />
-              <span>Global</span>
-            </button>
-          </div>
-        ) : platform === 'allmovies' ? (
-          <div className="relative mx-auto flex h-16 w-full items-center justify-around rounded-t-[28px] border-t border-white/12 bg-[#0F0F0F]/96 px-2 pb-1 backdrop-blur-xl shadow-[0_-12px_36px_rgba(0,0,0,0.85)]">
-            <button
-              type="button"
-              onClick={() => navigateTo('/')}
-              className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap ${
-                loc.pathname === '/' ? 'text-white' : 'text-[#808080]'
-              }`}
-            >
-              <Home className="h-5 w-5" />
-              <span>Movies</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigateTo('/search')}
-              className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap ${
-                loc.pathname === '/search' ? 'text-white' : 'text-[#808080]'
-              }`}
-            >
-              <Search className="h-5 w-5" />
-              <span>Search</span>
-            </button>
-
-            <button
-              type="button"
-              aria-label="Switch Streaming App"
-              onClick={() => openPlatformLauncher()}
-              className="-mt-7 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-4 border-[#0F0F0F] bg-[#FF0000] text-white shadow-[0_6px_24px_rgba(255,0,0,0.5)] transition-transform active:scale-95"
-            >
-              <Grid2x2 className="h-6 w-6" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigateTo('/my')}
-              className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap ${
-                loc.pathname === '/my' ? 'text-white' : 'text-[#808080]'
-              }`}
-            >
-              <Bookmark className="h-5 w-5" />
-              <span>Saved</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigateTo('/')}
-              className="flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap text-[#808080]"
-            >
-              <Clapperboard className="h-5 w-5" />
-              <span>A–Z</span>
-            </button>
-          </div>
-        ) : (
-          <div className="relative mx-auto flex h-16 w-full items-center justify-around rounded-t-[28px] border-t border-white/15 bg-[var(--dx-bg)]/96 px-2 pb-1 backdrop-blur-xl shadow-[0_-12px_36px_rgba(0,0,0,0.85)]">
-            <button
-              type="button"
-              onClick={() => navigateTo('/')}
-              className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap ${
-                loc.pathname === '/' ? 'text-white' : 'text-[#808080]'
-              }`}
-            >
-              <Home className="h-5 w-5" />
-              <span>Home</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                navigateTo(isKids ? '/discover?type=kids' : '/discover?type=all')
-              }
-              className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap ${
-                loc.pathname === '/discover' && typeParam !== 'hindi' ? 'text-white' : 'text-[#808080]'
-              }`}
-            >
-              <Clapperboard className="h-5 w-5" />
-              <span>
-                {platform === 'crunchyroll' ? 'Anime' : isKids ? 'Kids All' : 'All'}
-              </span>
-            </button>
-
-            {/* Elevated Curved Center Search Orb matching active Platform Accent */}
-            <button
-              type="button"
-              aria-label="Search"
-              onClick={() => navigateTo('/search')}
-              className="-mt-7 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-4 border-[var(--dx-bg)] bg-[var(--dx-accent)] text-white shadow-[0_6px_24px_rgba(0,0,0,0.75)] transition-transform active:scale-95"
-            >
-              <Search className="h-6 w-6" />
-            </button>
-
-            {platform === 'crunchyroll' ? (
-              <button
-                type="button"
-                onClick={() => openPlatformLauncher()}
-                className="flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-[#F47521] whitespace-nowrap"
-              >
-                <Grid2x2 className="h-5 w-5" />
-                <span>Apps</span>
-              </button>
-            ) : isKids ? (
-              <button
-                type="button"
-                onClick={() => {
-                  exitKidsMode();
-                  navigateTo('/');
-                }}
-                className="flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-[#E50914] whitespace-nowrap"
-              >
-                <Sparkles className="h-5 w-5" />
-                <span>Exit Kids</span>
-              </button>
+          <button
+            type="button"
+            onClick={() => navigateTo('/my')}
+            className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap cursor-pointer ${
+              loc.pathname === '/my' ? 'text-[#F5A623]' : 'text-[#A8A196]'
+            }`}
+          >
+            {loc.pathname === '/my' ? (
+              <Bookmark className="h-5 w-5 fill-current" />
             ) : (
-              <button
-                type="button"
-                onClick={() => navigateTo('/discover?type=hindi')}
-                className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap ${
-                  loc.pathname === '/discover' && typeParam === 'hindi' ? 'text-white' : 'text-[#808080]'
-                }`}
-              >
-                <Flame className="h-5 w-5" />
-                <span>Hindi</span>
-              </button>
+              <Clapperboard className="h-5 w-5" />
             )}
-
-            <button
-              type="button"
-              onClick={() => navigateTo('/my')}
-              className={`flex min-h-[44px] min-w-[54px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium whitespace-nowrap ${
-                loc.pathname === '/my' ? 'text-white' : 'text-[#808080]'
-              }`}
-            >
-              <Bookmark className="h-5 w-5" />
-              <span>{platform === 'crunchyroll' ? 'Watchlist' : platform === 'prime' ? 'My Stuff' : 'My List'}</span>
-            </button>
-          </div>
-        )}
+            <span>My List</span>
+          </button>
+        </div>
       </nav>
     </>
   );

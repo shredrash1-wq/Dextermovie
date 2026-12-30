@@ -42,8 +42,8 @@ export const EXTRA_PLATFORM_SEEDS: VaultSeedItem[] = [
       "Mystery",
       "Drama"
     ],
-    "language": "en",
-    "country": "US",
+    "language": "ko",
+    "country": "KR",
     "popularity": 940,
     "contentRating": "TV-14",
     "directors": [],
@@ -79,8 +79,8 @@ export const EXTRA_PLATFORM_SEEDS: VaultSeedItem[] = [
       "Crime",
       "Drama"
     ],
-    "language": "en",
-    "country": "US",
+    "language": "es",
+    "country": "ES",
     "popularity": 940,
     "contentRating": "TV-14",
     "directors": [],
@@ -159,8 +159,8 @@ export const EXTRA_PLATFORM_SEEDS: VaultSeedItem[] = [
       "Sci-Fi & Fantasy",
       "Mystery"
     ],
-    "language": "en",
-    "country": "US",
+    "language": "de",
+    "country": "DE",
     "popularity": 940,
     "contentRating": "TV-14",
     "directors": [],

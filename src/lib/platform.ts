@@ -1,7 +1,6 @@
 import type { StreamingPlatform } from '../shared/types';
 
 const ACTIVE_PLATFORM_KEY = 'dexterx_cenima_platform_v2';
-const LAUNCHER_SEEN_SESSION_KEY = 'dexterx_cenima_launcher_seen_v2';
 const PLATFORM_EVENT = 'dexterx-cenima-platform-update';
 const LAUNCHER_OPEN_EVENT = 'dexterx-cenima-launcher-open';
 
@@ -20,158 +19,73 @@ export interface PlatformThemeMeta {
   hasProfileGate: boolean;
 }
 
-export const PLATFORM_THEMES: Record<StreamingPlatform, PlatformThemeMeta> = {
-  netflix: {
-    id: 'netflix',
-    name: 'Netflix',
-    shortName: 'Netflix',
-    tagline: 'Originals, Blockbusters, Hindi & Kids',
-    accent: '#E50914',
-    accentHover: '#f40612',
-    accentHexNoHash: 'e50914',
-    bg: '#141414',
-    surface: '#181818',
-    card: '#1f1f1f',
-    elevated: '#262626',
-    hasProfileGate: true,
-  },
-  prime: {
-    id: 'prime',
-    name: 'Prime Video',
-    shortName: 'Prime',
-    tagline: 'Included with Prime · Amazon Originals & 4K Hits',
-    accent: '#00A8E1',
-    accentHover: '#1A98FF',
-    accentHexNoHash: '00a8e1',
-    bg: '#00050D',
-    surface: '#0F171E',
-    card: '#16212C',
-    elevated: '#1D2B39',
-    hasProfileGate: true,
-  },
-  crunchyroll: {
-    id: 'crunchyroll',
-    name: 'Crunchyroll',
-    shortName: 'Crunchyroll',
-    tagline: 'Pure Anime Simulcasts, Shonen & Anime Films',
-    accent: '#F47521',
-    accentHover: '#FF8A34',
-    accentHexNoHash: 'f47521',
-    bg: '#0A0908',
-    surface: '#141519',
-    card: '#1B1D24',
-    elevated: '#242730',
-    hasProfileGate: false,
-  },
-  sports: {
-    id: 'sports',
-    name: 'Dexterx Sports',
-    shortName: 'Sports',
-    tagline: 'Live & Upcoming Football and Cricket',
-    accent: '#10B981',
-    accentHover: '#34D399',
-    accentHexNoHash: '10b981',
-    bg: '#060A09',
-    surface: '#0C1412',
-    card: '#111C19',
-    elevated: '#182622',
-    hasProfileGate: false,
-  },
-  worldchannels: {
-    id: 'worldchannels',
-    name: 'Live World Channel',
-    shortName: 'World TV',
-    tagline: 'Global Live Sports & World Broadcast Channels',
-    accent: '#8B5CF6',
-    accentHover: '#A78BFA',
-    accentHexNoHash: '8b5cf6',
-    bg: '#07060C',
-    surface: '#100D1B',
-    card: '#171326',
-    elevated: '#201B34',
-    hasProfileGate: false,
-  },
-  allmovies: {
-    id: 'allmovies',
-    name: 'All Movies',
-    shortName: 'All Movies',
-    tagline: 'Complete A–Z Global Cinema Vault',
-    accent: '#FF0000',
-    accentHover: '#FF4E45',
-    accentHexNoHash: 'ff0000',
-    bg: '#0F0F0F',
-    surface: '#181818',
-    card: '#212121',
-    elevated: '#272727',
-    hasProfileGate: false,
-  },
+const EDITORIAL_CINEMA_THEME: PlatformThemeMeta = {
+  id: 'allmovies',
+  name: 'Dexterx Cenima',
+  shortName: 'Cenima',
+  tagline: 'Hindi, Nepali & English Cinema · Classics to 2026 Premieres',
+  accent: '#F5A623',
+  accentHover: '#FFB84D',
+  accentHexNoHash: 'f5a623',
+  bg: '#0B0A0E',
+  surface: '#141218',
+  card: '#1D1A22',
+  elevated: '#26222C',
+  hasProfileGate: false,
 };
 
-export function normalizePlatform(val?: string | null): StreamingPlatform {
-  if (
-    val === 'prime' ||
-    val === 'crunchyroll' ||
-    val === 'netflix' ||
-    val === 'sports' ||
-    val === 'worldchannels' ||
-    val === 'allmovies'
-  ) {
-    return val;
-  }
-  return 'netflix';
+export const PLATFORM_THEMES: Record<StreamingPlatform, PlatformThemeMeta> = {
+  netflix: EDITORIAL_CINEMA_THEME,
+  prime: EDITORIAL_CINEMA_THEME,
+  crunchyroll: EDITORIAL_CINEMA_THEME,
+  sports: EDITORIAL_CINEMA_THEME,
+  worldchannels: EDITORIAL_CINEMA_THEME,
+  allmovies: EDITORIAL_CINEMA_THEME,
+};
+
+export function normalizePlatform(_val?: string | null): StreamingPlatform {
+  return 'allmovies';
 }
 
-export function applyPlatformThemeCssVars(platform: StreamingPlatform): void {
+export function applyPlatformThemeCssVars(_platform: StreamingPlatform = 'allmovies'): void {
   if (typeof document === 'undefined') return;
-  const meta = PLATFORM_THEMES[platform];
   const root = document.documentElement;
-  root.dataset.platform = platform;
-  root.style.setProperty('--dx-bg', meta.bg);
-  root.style.setProperty('--dx-surface', meta.surface);
-  root.style.setProperty('--dx-surface-card', meta.card);
-  root.style.setProperty('--dx-surface-elevated', meta.elevated);
-  root.style.setProperty('--dx-accent', meta.accent);
-  root.style.setProperty('--dx-accent-hover', meta.accentHover);
-  root.style.setProperty('--dx-red', meta.accent);
-  root.style.setProperty('--dx-red-hover', meta.accentHover);
+  root.dataset.platform = 'allmovies';
+  root.style.setProperty('--dx-bg', EDITORIAL_CINEMA_THEME.bg);
+  root.style.setProperty('--dx-surface', EDITORIAL_CINEMA_THEME.surface);
+  root.style.setProperty('--dx-surface-card', EDITORIAL_CINEMA_THEME.card);
+  root.style.setProperty('--dx-surface-elevated', EDITORIAL_CINEMA_THEME.elevated);
+  root.style.setProperty('--dx-accent', EDITORIAL_CINEMA_THEME.accent);
+  root.style.setProperty('--dx-accent-hover', EDITORIAL_CINEMA_THEME.accentHover);
+  root.style.setProperty('--dx-red', EDITORIAL_CINEMA_THEME.accent);
+  root.style.setProperty('--dx-red-hover', EDITORIAL_CINEMA_THEME.accentHover);
   if (document.body) {
-    document.body.style.backgroundColor = meta.bg;
+    document.body.style.backgroundColor = EDITORIAL_CINEMA_THEME.bg;
   }
 }
 
 export function getActivePlatform(): StreamingPlatform {
-  if (typeof window === 'undefined') return 'netflix';
-  try {
-    return normalizePlatform(localStorage.getItem(ACTIVE_PLATFORM_KEY));
-  } catch {
-    return 'netflix';
-  }
+  return 'allmovies';
 }
 
 export function setActivePlatform(
-  platform: StreamingPlatform,
-  dismissLauncher = true,
+  _platform: StreamingPlatform,
+  _dismissLauncher = true,
 ): StreamingPlatform {
-  const norm = normalizePlatform(platform);
   try {
-    localStorage.setItem(ACTIVE_PLATFORM_KEY, norm);
-    if (dismissLauncher && typeof sessionStorage !== 'undefined') {
-      sessionStorage.setItem(LAUNCHER_SEEN_SESSION_KEY, '1');
-    }
+    localStorage.setItem(ACTIVE_PLATFORM_KEY, 'allmovies');
   } catch {
     /* ignore */
   }
-  applyPlatformThemeCssVars(norm);
+  applyPlatformThemeCssVars('allmovies');
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent(PLATFORM_EVENT, { detail: norm }));
+    window.dispatchEvent(new CustomEvent(PLATFORM_EVENT, { detail: 'allmovies' }));
   }
-  return norm;
+  return 'allmovies';
 }
 
 export function shouldShowPlatformLauncher(): boolean {
-  if (typeof window === 'undefined') return false;
-  if (window.location.pathname === '/play') return false;
-  return true;
+  return false;
 }
 
 export function openPlatformLauncher(): void {
@@ -181,13 +95,7 @@ export function openPlatformLauncher(): void {
 }
 
 export function dismissPlatformLauncher(): void {
-  try {
-    if (typeof sessionStorage !== 'undefined') {
-      sessionStorage.setItem(LAUNCHER_SEEN_SESSION_KEY, '1');
-    }
-  } catch {
-    /* ignore */
-  }
+  /* Single-app direct open mode — no launcher */
 }
 
 export function subscribePlatformUpdates(callback: () => void): () => void {
@@ -201,9 +109,6 @@ export function subscribePlatformUpdates(callback: () => void): () => void {
   };
 }
 
-export function subscribePlatformLauncherOpen(callback: () => void): () => void {
-  if (typeof window === 'undefined') return () => {};
-  const handler = () => callback();
-  window.addEventListener(LAUNCHER_OPEN_EVENT, handler);
-  return () => window.removeEventListener(LAUNCHER_OPEN_EVENT, handler);
+export function subscribePlatformLauncherOpen(_callback: () => void): () => void {
+  return () => {};
 }

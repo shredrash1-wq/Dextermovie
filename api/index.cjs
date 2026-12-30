@@ -508,8 +508,8 @@ var EXTRA_PLATFORM_SEEDS = [
       "Mystery",
       "Drama"
     ],
-    "language": "en",
-    "country": "US",
+    "language": "ko",
+    "country": "KR",
     "popularity": 940,
     "contentRating": "TV-14",
     "directors": [],
@@ -545,8 +545,8 @@ var EXTRA_PLATFORM_SEEDS = [
       "Crime",
       "Drama"
     ],
-    "language": "en",
-    "country": "US",
+    "language": "es",
+    "country": "ES",
     "popularity": 940,
     "contentRating": "TV-14",
     "directors": [],
@@ -625,8 +625,8 @@ var EXTRA_PLATFORM_SEEDS = [
       "Sci-Fi & Fantasy",
       "Mystery"
     ],
-    "language": "en",
-    "country": "US",
+    "language": "de",
+    "country": "DE",
     "popularity": 940,
     "contentRating": "TV-14",
     "directors": [],
@@ -1820,6 +1820,853 @@ var EXTRA_PLATFORM_SEEDS = [
   }
 ];
 
+// src/shared/worldCinemaSeeds.ts
+function worldSeed(input) {
+  return {
+    id: input.id,
+    mediaType: input.mediaType,
+    category: input.mediaType,
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: input.imdbId || "",
+    title: input.title,
+    overview: input.overview,
+    poster: input.poster || "",
+    backdrop: input.backdrop || "",
+    posterTheme: "obsidian",
+    score: input.score,
+    voteCount: 2400,
+    year: input.year,
+    releaseDate: `${input.year}-01-01`,
+    runtime: input.runtime ?? (input.mediaType === "tv" ? 48 : 128),
+    seasons: input.seasons ?? (input.mediaType === "tv" ? 1 : null),
+    episodes: input.episodes ?? (input.mediaType === "tv" ? 10 : null),
+    genreIds: input.genreIds,
+    genres: input.genres,
+    language: input.language,
+    country: input.country,
+    popularity: input.popularity ?? 860,
+    contentRating: input.mediaType === "tv" ? "TV-MA" : "UA",
+    directors: [],
+    cast: []
+  };
+}
+var WORLD_CINEMA_SEEDS = [
+  // Spanish (es) — Movies & Series
+  worldSeed({
+    id: 76669,
+    mediaType: "tv",
+    imdbId: "tt7134908",
+    title: "Elite",
+    overview: "When three working-class teens enroll in an exclusive private school in Spain, the clash between them and the wealthy students leads to murder.",
+    language: "es",
+    country: "ES",
+    year: "2018",
+    score: "8.0",
+    genres: ["Crime", "Drama", "Mystery"],
+    genreIds: [80, 18, 9648],
+    seasons: 8,
+    episodes: 64,
+    popularity: 910
+  }),
+  worldSeed({
+    id: 1417,
+    mediaType: "movie",
+    imdbId: "tt0457430",
+    title: "Pan's Labyrinth",
+    overview: "In post-Civil War Spain, a young girl escapes into an eerie subterranean fantasy world governed by a mysterious faun.",
+    language: "es",
+    country: "ES",
+    year: "2006",
+    score: "7.8",
+    genres: ["Fantasy", "Drama", "War"],
+    genreIds: [14, 18, 10752],
+    runtime: 118,
+    popularity: 880
+  }),
+  worldSeed({
+    id: 63351,
+    mediaType: "tv",
+    imdbId: "tt2707408",
+    title: "Narcos",
+    overview: "A gritty chronicle of the real-life stories of the drug kingpins of the late 1980s and the law enforcement efforts to stop them.",
+    language: "es",
+    country: "CO",
+    year: "2015",
+    score: "8.1",
+    genres: ["Crime", "Drama"],
+    genreIds: [80, 18],
+    seasons: 3,
+    episodes: 30,
+    popularity: 925
+  }),
+  worldSeed({
+    id: 619264,
+    mediaType: "movie",
+    imdbId: "tt8228288",
+    title: "The Platform",
+    overview: "In a vertical prison where a slab of food descends floor by floor, residents at the top feast while those below starve.",
+    language: "es",
+    country: "ES",
+    year: "2019",
+    score: "7.0",
+    genres: ["Thriller", "Sci-Fi", "Horror"],
+    genreIds: [53, 878, 27],
+    runtime: 94,
+    popularity: 865
+  }),
+  worldSeed({
+    id: 426426,
+    mediaType: "movie",
+    imdbId: "tt6155172",
+    title: "Roma",
+    overview: "A vivid portrait of domestic life and social hierarchy in 1970s Mexico City, seen through the eyes of a devoted housekeeper.",
+    language: "es",
+    country: "MX",
+    year: "2018",
+    score: "7.7",
+    genres: ["Drama"],
+    genreIds: [18],
+    runtime: 135,
+    popularity: 820
+  }),
+  // French (fr) — Movies & Series
+  worldSeed({
+    id: 96677,
+    mediaType: "tv",
+    imdbId: "tt2531336",
+    title: "Lupin",
+    overview: "Inspired by the adventures of Ars\xE8ne Lupin, gentleman thief Assane Diop sets out to avenge his father for an injustice inflicted by a wealthy family.",
+    language: "fr",
+    country: "FR",
+    year: "2021",
+    score: "7.8",
+    genres: ["Crime", "Drama", "Mystery"],
+    genreIds: [80, 18, 9648],
+    seasons: 3,
+    episodes: 17,
+    popularity: 920
+  }),
+  worldSeed({
+    id: 77338,
+    mediaType: "movie",
+    imdbId: "tt1675434",
+    title: "The Intouchables",
+    overview: "After a paragliding accident leaves him quadriplegic, a Parisian aristocrat hires an unlikely caregiver from the projects.",
+    language: "fr",
+    country: "FR",
+    year: "2011",
+    score: "8.3",
+    genres: ["Drama", "Comedy"],
+    genreIds: [18, 35],
+    runtime: 112,
+    popularity: 905
+  }),
+  worldSeed({
+    id: 194,
+    mediaType: "movie",
+    imdbId: "tt0211915",
+    title: "Am\xE9lie",
+    overview: "An imaginative waitress in Montmartre decides to secretly improve the lives of the people around her while grappling with her own isolation.",
+    language: "fr",
+    country: "FR",
+    year: "2001",
+    score: "7.9",
+    genres: ["Comedy", "Romance"],
+    genreIds: [35, 10749],
+    runtime: 122,
+    popularity: 855
+  }),
+  worldSeed({
+    id: 64538,
+    mediaType: "tv",
+    imdbId: "tt4277922",
+    title: "Call My Agent!",
+    overview: "At a top Parisian talent agency, agents scramble to keep their star clients happy and their business afloat after a sudden crisis.",
+    language: "fr",
+    country: "FR",
+    year: "2015",
+    score: "7.9",
+    genres: ["Comedy", "Drama"],
+    genreIds: [35, 18],
+    seasons: 4,
+    episodes: 24,
+    popularity: 810
+  }),
+  // German (de) — Movies & Series
+  worldSeed({
+    id: 49046,
+    mediaType: "movie",
+    imdbId: "tt1016150",
+    title: "All Quiet on the Western Front",
+    overview: "A young German soldier\u2019s idealism collapses into grim reality during the harrowing final months of World War I.",
+    language: "de",
+    country: "DE",
+    year: "2022",
+    score: "7.7",
+    genres: ["War", "Drama", "Action"],
+    genreIds: [10752, 18, 28],
+    runtime: 147,
+    popularity: 902
+  }),
+  worldSeed({
+    id: 90669,
+    mediaType: "tv",
+    imdbId: "tt9319668",
+    title: "1899",
+    overview: "Multinational immigrants traveling west from Europe encounter a nightmarish riddle aboard a second migrant ship adrift on the open sea.",
+    language: "de",
+    country: "DE",
+    year: "2022",
+    score: "7.6",
+    genres: ["Mystery", "Drama", "Sci-Fi & Fantasy"],
+    genreIds: [9648, 18, 10765],
+    seasons: 1,
+    episodes: 8,
+    popularity: 850
+  }),
+  worldSeed({
+    id: 582,
+    mediaType: "movie",
+    imdbId: "tt0405094",
+    title: "The Lives of Others",
+    overview: "In 1984 East Berlin, a Stasi officer surveilling a playwright and his lover becomes unexpectedly drawn into their lives.",
+    language: "de",
+    country: "DE",
+    year: "2006",
+    score: "8.0",
+    genres: ["Drama", "Thriller"],
+    genreIds: [18, 53],
+    runtime: 137,
+    popularity: 830
+  }),
+  // Korean (ko) — Movies & K-Dramas
+  worldSeed({
+    id: 396535,
+    mediaType: "movie",
+    imdbId: "tt5700672",
+    title: "Train to Busan",
+    overview: "A father and his young daughter fight to survive aboard a speeding bullet train during a terrifying nationwide zombie outbreak.",
+    language: "ko",
+    country: "KR",
+    year: "2016",
+    score: "7.8",
+    genres: ["Action", "Horror", "Thriller"],
+    genreIds: [28, 27, 53],
+    runtime: 118,
+    popularity: 915
+  }),
+  worldSeed({
+    id: 670,
+    mediaType: "movie",
+    imdbId: "tt0364569",
+    title: "Oldboy",
+    overview: "Released without explanation after 15 years of captivity, a man has five days to uncover the truth behind his imprisonment.",
+    language: "ko",
+    country: "KR",
+    year: "2003",
+    score: "8.3",
+    genres: ["Drama", "Thriller", "Mystery", "Action"],
+    genreIds: [18, 53, 9648, 28],
+    runtime: 120,
+    popularity: 895
+  }),
+  worldSeed({
+    id: 99966,
+    mediaType: "tv",
+    imdbId: "tt14169960",
+    title: "All of Us Are Dead",
+    overview: "A high school becomes ground zero for a zombie virus outbreak, trapping students who must fight their way out or turn into the infected.",
+    language: "ko",
+    country: "KR",
+    year: "2022",
+    score: "8.3",
+    genres: ["Action & Adventure", "Drama", "Sci-Fi & Fantasy"],
+    genreIds: [10759, 18, 10765],
+    seasons: 1,
+    episodes: 12,
+    popularity: 930
+  }),
+  worldSeed({
+    id: 94796,
+    mediaType: "tv",
+    imdbId: "tt10850932",
+    title: "Crash Landing on You",
+    overview: "A South Korean heiress accidentally paraglides into North Korea and finds unexpected refuge with a principled army officer.",
+    language: "ko",
+    country: "KR",
+    year: "2019",
+    score: "8.6",
+    genres: ["Drama", "Comedy", "Romance"],
+    genreIds: [18, 35, 10749],
+    seasons: 1,
+    episodes: 16,
+    popularity: 922
+  }),
+  worldSeed({
+    id: 70593,
+    mediaType: "tv",
+    imdbId: "tt6611916",
+    title: "Kingdom",
+    overview: "While strange rumors about their ill king grip Joseon-era Korea, the crown prince investigates a mysterious plague sweeping the kingdom.",
+    language: "ko",
+    country: "KR",
+    year: "2019",
+    score: "8.3",
+    genres: ["Action & Adventure", "Drama", "Mystery"],
+    genreIds: [10759, 18, 9648],
+    seasons: 2,
+    episodes: 12,
+    popularity: 888
+  }),
+  worldSeed({
+    id: 117376,
+    mediaType: "tv",
+    imdbId: "tt13433812",
+    title: "Vincenzo",
+    overview: "A Korean-Italian mafia consigliere returns to Seoul to settle a score and ends up delivering ruthless justice to a corrupt conglomerate.",
+    language: "ko",
+    country: "KR",
+    year: "2021",
+    score: "8.7",
+    genres: ["Action & Adventure", "Comedy", "Crime", "Drama"],
+    genreIds: [10759, 35, 80, 18],
+    seasons: 1,
+    episodes: 20,
+    popularity: 908
+  }),
+  // Japanese (ja) — Live-Action Movies & Series
+  worldSeed({
+    id: 940721,
+    mediaType: "movie",
+    imdbId: "tt23289160",
+    title: "Godzilla Minus One",
+    overview: "In postwar Japan, already devastated by conflict, a terrifying giant monster emerges and pushes humanity to the brink.",
+    language: "ja",
+    country: "JP",
+    year: "2023",
+    score: "7.6",
+    genres: ["Sci-Fi", "Horror", "Action"],
+    genreIds: [878, 27, 28],
+    runtime: 125,
+    popularity: 938
+  }),
+  worldSeed({
+    id: 110316,
+    mediaType: "tv",
+    imdbId: "tt10795658",
+    title: "Alice in Borderland",
+    overview: "An aimless gamer and his two friends find themselves trapped in an abandoned Tokyo where they must win deadly games to survive.",
+    language: "ja",
+    country: "JP",
+    year: "2020",
+    score: "8.2",
+    genres: ["Mystery", "Action & Adventure", "Drama"],
+    genreIds: [9648, 10759, 18],
+    seasons: 3,
+    episodes: 22,
+    popularity: 934
+  }),
+  worldSeed({
+    id: 126308,
+    mediaType: "tv",
+    imdbId: "tt2788316",
+    title: "Sh\u014Dgun",
+    overview: "When a mysterious European ship is found marooned in a nearby fishing village, Lord Yoshii Toranaga fights for survival amid political upheaval in feudal Japan.",
+    language: "ja",
+    country: "US",
+    year: "2024",
+    score: "8.5",
+    genres: ["Drama", "War"],
+    genreIds: [18, 10768],
+    seasons: 1,
+    episodes: 10,
+    popularity: 945
+  }),
+  worldSeed({
+    id: 346,
+    mediaType: "movie",
+    imdbId: "tt0047478",
+    title: "Seven Samurai",
+    overview: "A veteran samurai recruits six warriors to defend a desperate village against a band of ruthless bandits in 16th-century Japan.",
+    language: "ja",
+    country: "JP",
+    year: "1954",
+    score: "8.5",
+    genres: ["Action", "Drama"],
+    genreIds: [28, 18],
+    runtime: 207,
+    popularity: 845
+  }),
+  // Chinese (zh) — Movies & Series
+  worldSeed({
+    id: 146,
+    mediaType: "movie",
+    imdbId: "tt0190332",
+    title: "Crouching Tiger, Hidden Dragon",
+    overview: "Two master warriors embark on a breathtaking quest to recover a stolen legendary sword across Qing-dynasty China.",
+    language: "zh",
+    country: "CN",
+    year: "2000",
+    score: "7.4",
+    genres: ["Adventure", "Drama", "Action", "Romance"],
+    genreIds: [12, 18, 28, 10749],
+    runtime: 120,
+    popularity: 870
+  }),
+  worldSeed({
+    id: 843,
+    mediaType: "movie",
+    imdbId: "tt0118694",
+    title: "In the Mood for Love",
+    overview: "Two neighbors in 1962 Hong Kong form a deep, unspoken bond after suspecting their spouses of infidelity.",
+    language: "zh",
+    country: "HK",
+    year: "2000",
+    score: "8.1",
+    genres: ["Drama", "Romance"],
+    genreIds: [18, 10749],
+    runtime: 99,
+    popularity: 840
+  }),
+  worldSeed({
+    id: 14756,
+    mediaType: "movie",
+    imdbId: "tt1220719",
+    title: "Ip Man",
+    overview: "The legendary Wing Chun grandmaster defends his people\u2019s dignity during the Sino-Japanese War in Foshan.",
+    language: "zh",
+    country: "HK",
+    year: "2008",
+    score: "7.8",
+    genres: ["Action", "Drama", "History"],
+    genreIds: [28, 18, 36],
+    runtime: 106,
+    popularity: 878
+  }),
+  worldSeed({
+    id: 535167,
+    mediaType: "movie",
+    imdbId: "tt7605074",
+    title: "The Wandering Earth",
+    overview: "As the Sun expands toward destruction, humanity builds massive thrusters to propel Earth out of the solar system in search of a new home.",
+    language: "zh",
+    country: "CN",
+    year: "2019",
+    score: "6.6",
+    genres: ["Sci-Fi", "Action", "Drama"],
+    genreIds: [878, 28, 18],
+    runtime: 125,
+    popularity: 842
+  }),
+  // Turkish (tr) — Movies & Series
+  worldSeed({
+    id: 637920,
+    mediaType: "movie",
+    imdbId: "tt10431500",
+    title: "Miracle in Cell No. 7",
+    overview: "Separated from his young daughter after being wrongly accused of murder, a loving father fights to prove his innocence from inside prison.",
+    language: "tr",
+    country: "TR",
+    year: "2019",
+    score: "8.3",
+    genres: ["Drama"],
+    genreIds: [18],
+    runtime: 132,
+    popularity: 892
+  }),
+  worldSeed({
+    id: 66017,
+    mediaType: "tv",
+    imdbId: "tt4320258",
+    title: "Resurrection: Ertu\u011Frul",
+    overview: "The sweeping historical epic following 13th-century Turkic warrior Ertu\u011Frul Ghazi as he lays the foundation for the Ottoman Empire.",
+    language: "tr",
+    country: "TR",
+    year: "2014",
+    score: "8.1",
+    genres: ["Action & Adventure", "Drama"],
+    genreIds: [10759, 18],
+    seasons: 5,
+    episodes: 150,
+    popularity: 875
+  }),
+  worldSeed({
+    id: 83121,
+    mediaType: "tv",
+    imdbId: "tt7668590",
+    title: "The Protector",
+    overview: "A young Istanbul shopkeeper discovers his ties to a secret ancient order tasked with protecting the city from immortal enemies.",
+    language: "tr",
+    country: "TR",
+    year: "2018",
+    score: "7.1",
+    genres: ["Sci-Fi & Fantasy", "Action & Adventure", "Drama"],
+    genreIds: [10765, 10759, 18],
+    seasons: 4,
+    episodes: 32,
+    popularity: 825
+  }),
+  // Italian (it) — Movies & Series
+  worldSeed({
+    id: 637,
+    mediaType: "movie",
+    imdbId: "tt0118799",
+    title: "Life Is Beautiful",
+    overview: "A gentle Jewish bookkeeper uses humor and boundless imagination to shield his young son from the horrors of a World War II camp.",
+    language: "it",
+    country: "IT",
+    year: "1997",
+    score: "8.5",
+    genres: ["Comedy", "Drama"],
+    genreIds: [35, 18],
+    runtime: 116,
+    popularity: 898
+  }),
+  worldSeed({
+    id: 11216,
+    mediaType: "movie",
+    imdbId: "tt0095765",
+    title: "Cinema Paradiso",
+    overview: "A renowned filmmaker recalls his childhood in a Sicilian village and his lifelong friendship with the projectionist who taught him to love movies.",
+    language: "it",
+    country: "IT",
+    year: "1988",
+    score: "8.5",
+    genres: ["Drama", "Romance"],
+    genreIds: [18, 10749],
+    runtime: 124,
+    popularity: 852
+  }),
+  worldSeed({
+    id: 61068,
+    mediaType: "tv",
+    imdbId: "tt2049116",
+    title: "Gomorrah",
+    overview: "An unflinching saga inside Naples\u2019 ruthless Camorra crime syndicate, seen through the eyes of a loyal enforcer caught in a power struggle.",
+    language: "it",
+    country: "IT",
+    year: "2014",
+    score: "8.3",
+    genres: ["Crime", "Drama"],
+    genreIds: [80, 18],
+    seasons: 5,
+    episodes: 58,
+    popularity: 862
+  }),
+  // Portuguese (pt) — Movies & Series
+  worldSeed({
+    id: 598,
+    mediaType: "movie",
+    imdbId: "tt0317248",
+    title: "City of God",
+    overview: "In Rio de Janeiro\u2019s sprawling favelas, two boys grow up on diverging paths\u2014one pursuing photography, the other rising as a drug kingpin.",
+    language: "pt",
+    country: "BR",
+    year: "2002",
+    score: "8.4",
+    genres: ["Drama", "Crime"],
+    genreIds: [18, 80],
+    runtime: 130,
+    popularity: 896
+  }),
+  worldSeed({
+    id: 68595,
+    mediaType: "tv",
+    imdbId: "tt4922804",
+    title: "3%",
+    overview: "In a sharply divided future, every twenty-year-old gets a single chance to escape poverty by competing in a brutal trial for the top 3%.",
+    language: "pt",
+    country: "BR",
+    year: "2016",
+    score: "7.4",
+    genres: ["Sci-Fi & Fantasy", "Drama"],
+    genreIds: [10765, 18],
+    seasons: 4,
+    episodes: 33,
+    popularity: 836
+  }),
+  // Arabic (ar) — Movies & Series
+  worldSeed({
+    id: 517814,
+    mediaType: "movie",
+    imdbId: "tt8267604",
+    title: "Capernaum",
+    overview: "While serving a sentence in Beirut, a resilient twelve-year-old boy sues his parents for the crime of giving him life amid hardship.",
+    language: "ar",
+    country: "LB",
+    year: "2018",
+    score: "8.2",
+    genres: ["Drama"],
+    genreIds: [18],
+    runtime: 126,
+    popularity: 864
+  }),
+  worldSeed({
+    id: 128098,
+    mediaType: "tv",
+    imdbId: "tt10186846",
+    title: "AlRawabi School for Girls",
+    overview: "Outcast students at a prestigious girls\u2019 school in Amman hatch a bold plan to expose and confront their powerful bullies.",
+    language: "ar",
+    country: "JO",
+    year: "2021",
+    score: "7.4",
+    genres: ["Drama"],
+    genreIds: [18],
+    seasons: 2,
+    episodes: 12,
+    popularity: 805
+  }),
+  // Russian (ru) — Movies & Series
+  worldSeed({
+    id: 25237,
+    mediaType: "movie",
+    imdbId: "tt0091251",
+    title: "Come and See",
+    overview: "A haunting anti-war masterpiece following a young boy who joins Belarusian partisans during the devastation of 1943.",
+    language: "ru",
+    country: "RU",
+    year: "1985",
+    score: "8.3",
+    genres: ["Drama", "War", "History"],
+    genreIds: [18, 10752, 36],
+    runtime: 142,
+    popularity: 832
+  }),
+  worldSeed({
+    id: 1398,
+    mediaType: "movie",
+    imdbId: "tt0079944",
+    title: "Stalker",
+    overview: "A guide leads a writer and a professor deep into a forbidden Zone where a hidden room is rumored to grant one\u2019s deepest wish.",
+    language: "ru",
+    country: "RU",
+    year: "1979",
+    score: "8.1",
+    genres: ["Sci-Fi", "Drama"],
+    genreIds: [878, 18],
+    runtime: 162,
+    popularity: 828
+  }),
+  // Thai (th) — Movies & Series
+  worldSeed({
+    id: 455714,
+    mediaType: "movie",
+    imdbId: "tt6788942",
+    title: "Bad Genius",
+    overview: "A brilliant scholarship student orchestrates an audacious international exam-cheating ring spanning continents.",
+    language: "th",
+    country: "TH",
+    year: "2017",
+    score: "7.6",
+    genres: ["Thriller", "Crime", "Drama"],
+    genreIds: [53, 80, 18],
+    runtime: 130,
+    popularity: 848
+  }),
+  worldSeed({
+    id: 9316,
+    mediaType: "movie",
+    imdbId: "tt0368909",
+    title: "Ong-Bak",
+    overview: "When thieves steal the head of his village\u2019s sacred statue, a gifted Muay Thai fighter travels to Bangkok to retrieve it.",
+    language: "th",
+    country: "TH",
+    year: "2003",
+    score: "7.1",
+    genres: ["Action", "Thriller"],
+    genreIds: [28, 53],
+    runtime: 108,
+    popularity: 816
+  }),
+  // Indonesian (id) — Movies
+  worldSeed({
+    id: 94329,
+    mediaType: "movie",
+    imdbId: "tt1899353",
+    title: "The Raid",
+    overview: "A SWAT team enters a derelict Jakarta high-rise run by a ruthless crime lord and must fight floor by floor to survive.",
+    language: "id",
+    country: "ID",
+    year: "2011",
+    score: "7.5",
+    genres: ["Action", "Thriller", "Crime"],
+    genreIds: [28, 53, 80],
+    runtime: 101,
+    popularity: 882
+  }),
+  worldSeed({
+    id: 180299,
+    mediaType: "movie",
+    imdbId: "tt2265171",
+    title: "The Raid 2",
+    overview: "Forced to go undercover inside Jakarta\u2019s criminal syndicates, Rama risks everything to protect his family and dismantle corruption.",
+    language: "id",
+    country: "ID",
+    year: "2014",
+    score: "7.6",
+    genres: ["Action", "Crime", "Thriller"],
+    genreIds: [28, 80, 53],
+    runtime: 150,
+    popularity: 868
+  }),
+  // South Indian (Tamil, Telugu, Malayalam, Kannada)
+  worldSeed({
+    id: 725202,
+    mediaType: "movie",
+    imdbId: "tt9179430",
+    title: "Vikram",
+    overview: "A high-octane covert mission uncovers a sprawling drug syndicate, drawing a legendary black-ops veteran out of the shadows.",
+    language: "ta",
+    country: "IN",
+    year: "2022",
+    score: "7.8",
+    genres: ["Action", "Thriller", "Crime"],
+    genreIds: [28, 53, 80],
+    runtime: 175,
+    popularity: 912
+  }),
+  worldSeed({
+    id: 949229,
+    mediaType: "movie",
+    imdbId: "tt15654328",
+    title: "Leo",
+    overview: "A mild-mannered cafe owner in Himachal Pradesh draws unwanted attention from dangerous gangsters who believe he shares a violent past.",
+    language: "ta",
+    country: "IN",
+    year: "2023",
+    score: "7.2",
+    genres: ["Action", "Crime", "Thriller"],
+    genreIds: [28, 80, 53],
+    runtime: 164,
+    popularity: 904
+  }),
+  worldSeed({
+    id: 929547,
+    mediaType: "movie",
+    imdbId: "tt11663228",
+    title: "Jailer",
+    overview: "A retired prison warden returns to formidable action when his police-officer son goes missing while investigating an idol-smuggling ring.",
+    language: "ta",
+    country: "IN",
+    year: "2023",
+    score: "7.3",
+    genres: ["Action", "Crime", "Comedy"],
+    genreIds: [28, 80, 35],
+    runtime: 168,
+    popularity: 896
+  }),
+  worldSeed({
+    id: 770906,
+    mediaType: "movie",
+    imdbId: "tt13927994",
+    title: "Salaar: Part 1 \u2013 Ceasefire",
+    overview: "A fiercely loyal friend steps into a brutal throne war inside the fortified dystopian city-state of Khansaar.",
+    language: "te",
+    country: "IN",
+    year: "2023",
+    score: "7.1",
+    genres: ["Action", "Crime", "Drama"],
+    genreIds: [28, 80, 18],
+    runtime: 175,
+    popularity: 902
+  }),
+  worldSeed({
+    id: 350312,
+    mediaType: "movie",
+    imdbId: "tt4849438",
+    title: "B\u0101hubali 2: The Conclusion",
+    overview: "When Shiva learns the truth behind his father\u2019s betrayal and murder, he rises to reclaim the throne of Mahishmati.",
+    language: "te",
+    country: "IN",
+    year: "2017",
+    score: "7.8",
+    genres: ["Action", "Adventure", "Drama"],
+    genreIds: [28, 12, 18],
+    runtime: 167,
+    popularity: 920
+  }),
+  worldSeed({
+    id: 1131482,
+    mediaType: "movie",
+    imdbId: "tt26458038",
+    title: "Manjummel Boys",
+    overview: "Based on a gripping true story, a group of friends from Kerala must mount a desperate rescue after one falls into the deadly Guna Caves.",
+    language: "ml",
+    country: "IN",
+    year: "2024",
+    score: "8.2",
+    genres: ["Adventure", "Drama", "Thriller"],
+    genreIds: [12, 18, 53],
+    runtime: 135,
+    popularity: 888
+  }),
+  worldSeed({
+    id: 858485,
+    mediaType: "movie",
+    imdbId: "tt15327088",
+    title: "Kantara",
+    overview: "Folklore, ancestral duty, and human greed collide in a riveting drama set deep within coastal Karnataka\u2019s sacred forests.",
+    language: "kn",
+    country: "IN",
+    year: "2022",
+    score: "8.1",
+    genres: ["Action", "Drama", "Thriller"],
+    genreIds: [28, 18, 53],
+    runtime: 148,
+    popularity: 894
+  }),
+  // More Global English Series Hitmakers
+  worldSeed({
+    id: 108545,
+    mediaType: "tv",
+    imdbId: "tt13016388",
+    title: "3 Body Problem",
+    overview: "A fateful decision in 1960s China reverberates across space and time to a group of brilliant scientists facing humanity\u2019s greatest threat.",
+    language: "en",
+    country: "US",
+    year: "2024",
+    score: "7.5",
+    genres: ["Sci-Fi & Fantasy", "Mystery", "Drama"],
+    genreIds: [10765, 9648, 18],
+    seasons: 1,
+    episodes: 8,
+    popularity: 924
+  }),
+  worldSeed({
+    id: 111110,
+    mediaType: "tv",
+    imdbId: "tt11737520",
+    title: "One Piece (Live Action)",
+    overview: "With his straw hat and motley crew, young pirate Monkey D. Luffy embarks on an epic voyage for legendary treasure.",
+    language: "en",
+    country: "US",
+    year: "2023",
+    score: "8.2",
+    genres: ["Action & Adventure", "Sci-Fi & Fantasy"],
+    genreIds: [10759, 10765],
+    seasons: 1,
+    episodes: 8,
+    popularity: 932
+  }),
+  worldSeed({
+    id: 94997,
+    mediaType: "tv",
+    imdbId: "tt11198330",
+    title: "House of the Dragon",
+    overview: "Two centuries before Game of Thrones, House Targaryen plunges Westeros into a devastating civil war for the Iron Throne.",
+    language: "en",
+    country: "US",
+    year: "2022",
+    score: "8.4",
+    genres: ["Sci-Fi & Fantasy", "Drama", "Action & Adventure"],
+    genreIds: [10765, 18, 10759],
+    seasons: 2,
+    episodes: 18,
+    popularity: 950
+  })
+];
+
 // src/shared/vaultCatalog.ts
 var GENRE_MAP = {
   28: "Action",
@@ -1847,6 +2694,74 @@ var GENRE_MAP = {
   10767: "Talk"
 };
 var VAULT_SEEDS = [
+  {
+    id: 656908,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt27988879",
+    title: "Ramayana: Rise of a Legend",
+    overview: "An epic cinematic retelling of the timeless Indian saga as Prince Rama embarks on a mythic journey of honor, exile, and destiny to rescue Sita from the mighty demon king Ravana.",
+    poster: "https://image.tmdb.org/t/p/w500/vBQ7wks68OhJKlb3RnXSl2yXBXK.jpg",
+    backdrop: "/assets/cinema/hero_ramayana_2026.jpg",
+    posterTheme: "cosmic",
+    score: "9.1",
+    voteCount: 5400,
+    year: "2026",
+    releaseDate: "2026-11-06",
+    runtime: 182,
+    seasons: null,
+    episodes: null,
+    genreIds: [28, 12, 14, 18],
+    genres: ["Action", "Adventure", "Fantasy", "Drama"],
+    language: "hi",
+    country: "IN",
+    popularity: 9997,
+    revenue: 22e7,
+    directorIds: [1042010],
+    contentRating: "UA",
+    directors: [{ id: 1042010, name: "Nitesh Tiwari" }],
+    cast: [
+      { id: 85034, name: "Ranbir Kapoor", character: "Lord Rama" },
+      { id: 1293681, name: "Yash", character: "Ravana" },
+      { id: 1711867, name: "Sai Pallavi", character: "Sita" },
+      { id: 1624792, name: "Ravi Dubey", character: "Lakshmana" }
+    ]
+  },
+  {
+    id: 1145110,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt28228084",
+    title: "King",
+    overview: "A ruthless underworld mentor pulls his fearless young protege into a global war of revenge, betrayal, and survival against a calculating syndicate boss.",
+    poster: "/assets/cinema/poster_king_2026.jpg",
+    backdrop: "/assets/cinema/hero_king_2026.jpg",
+    posterTheme: "noir",
+    score: "8.9",
+    voteCount: 4100,
+    year: "2026",
+    releaseDate: "2026-12-24",
+    runtime: 164,
+    seasons: null,
+    episodes: null,
+    genreIds: [28, 80, 53],
+    genres: ["Action", "Crime", "Thriller"],
+    language: "hi",
+    country: "IN",
+    popularity: 9996,
+    revenue: 175e6,
+    directorIds: [35785],
+    contentRating: "UA",
+    directors: [{ id: 35785, name: "Siddharth Anand" }],
+    cast: [
+      { id: 35742, name: "Shah Rukh Khan", character: "The King" },
+      { id: 3447924, name: "Suhana Khan", character: "Protege" },
+      { id: 85880, name: "Abhishek Bachchan", character: "Antagonist" },
+      { id: 53975, name: "Deepika Padukone", character: "Lead" }
+    ]
+  },
   {
     id: 1003596,
     mediaType: "movie",
@@ -1885,6 +2800,42 @@ var VAULT_SEEDS = [
       { id: 556356, name: "Vanessa Kirby", character: "Sue Storm / Invisible Woman" }
     ],
     collection: { id: 86311, name: "The Avengers Collection", partIds: [299534, 299536, 1003596] }
+  },
+  {
+    id: 969681,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt22084616",
+    title: "Spider-Man: Brand New Day",
+    overview: "Four years after No Way Home, a forgotten Peter Parker lives alone as a full-time street-level Spider-Man until mounting pressure triggers a dangerous evolution of his powers and a powerful new enemy emerges.",
+    poster: "https://image.tmdb.org/t/p/w500/bjiS5ipwxb9JFy3XRRN4OAilSeX.jpg",
+    backdrop: "https://image.tmdb.org/t/p/original/bjiS5ipwxb9JFy3XRRN4OAilSeX.jpg",
+    posterTheme: "obsidian",
+    score: "8.7",
+    voteCount: 3850,
+    year: "2026",
+    releaseDate: "2026-07-31",
+    runtime: 145,
+    seasons: null,
+    episodes: null,
+    genreIds: [28, 12, 878],
+    genres: ["Action", "Adventure", "Sci-Fi"],
+    language: "en",
+    country: "US",
+    popularity: 9998,
+    revenue: 142e7,
+    companyIds: [420],
+    directorIds: [1144604],
+    contentRating: "PG-13",
+    directors: [{ id: 1144604, name: "Destin Daniel Cretton" }],
+    cast: [
+      { id: 1136406, name: "Tom Holland", character: "Peter Parker / Spider-Man" },
+      { id: 505710, name: "Zendaya", character: "MJ" },
+      { id: 19498, name: "Jon Bernthal", character: "Frank Castle / Punisher" },
+      { id: 103, name: "Mark Ruffalo", character: "Bruce Banner / Hulk" }
+    ],
+    collection: { id: 531241, name: "Spider-Man Collection", partIds: [634649, 969681] }
   },
   {
     id: 693134,
@@ -2639,6 +3590,693 @@ var VAULT_SEEDS = [
         character: "Jaggu",
         profile: "https://image.tmdb.org/t/p/w185/fPhX9mefBzco5ntQUZNJZG56Gbi.jpg"
       }
+    ]
+  },
+  // Latest & Classic Hindi Cinema Vault
+  {
+    id: 857598,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt16539454",
+    title: "Pushpa 2: The Rule",
+    overview: "Pushpa Raj consolidates power over the red sandalwood syndicate while facing off against his fiercest rival, SP Bhanwar Singh Shekhawat.",
+    poster: "https://image.tmdb.org/t/p/w500/1T21FblunT0y8fz7YaW8JMYgUKm.jpg",
+    backdrop: "https://image.tmdb.org/t/p/original/1T21FblunT0y8fz7YaW8JMYgUKm.jpg",
+    posterTheme: "thriller",
+    score: "7.5",
+    voteCount: 920,
+    year: "2024",
+    releaseDate: "2024-12-05",
+    runtime: 200,
+    seasons: null,
+    episodes: null,
+    genreIds: [28, 80, 18],
+    genres: ["Action", "Crime", "Drama"],
+    language: "hi",
+    country: "IN",
+    popularity: 955,
+    revenue: 21e7,
+    directorIds: [148421],
+    contentRating: "UA",
+    directors: [{ id: 148421, name: "Sukumar" }],
+    cast: [
+      { id: 108215, name: "Allu Arjun", character: "Pushpa Raj" },
+      { id: 1752056, name: "Rashmika Mandanna", character: "Srivalli" },
+      { id: 1295762, name: "Fahadh Faasil", character: "Bhanwar Singh Shekhawat" }
+    ]
+  },
+  {
+    id: 1112426,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt27510174",
+    title: "Stree 2: Sarkate Ka Aatank",
+    overview: "The town of Chanderi faces a new terror in the headless spirit Sarkata, forcing Vicky and his friends to seek help from Stree once more.",
+    poster: "https://image.tmdb.org/t/p/w500/fVV0A67kDjTTQ4CvUn8LoletRmI.jpg",
+    backdrop: "https://image.tmdb.org/t/p/original/fVV0A67kDjTTQ4CvUn8LoletRmI.jpg",
+    posterTheme: "obsidian",
+    score: "7.6",
+    voteCount: 640,
+    year: "2024",
+    releaseDate: "2024-08-15",
+    runtime: 147,
+    seasons: null,
+    episodes: null,
+    genreIds: [27, 35],
+    genres: ["Horror", "Comedy"],
+    language: "hi",
+    country: "IN",
+    popularity: 915,
+    directorIds: [1956414],
+    contentRating: "UA",
+    directors: [{ id: 1956414, name: "Amar Kaushik" }],
+    cast: [
+      { id: 1061614, name: "Rajkummar Rao", character: "Vicky" },
+      { id: 1143083, name: "Shraddha Kapoor", character: "Mystery Woman" },
+      { id: 1179460, name: "Pankaj Tripathi", character: "Rudra" }
+    ]
+  },
+  {
+    id: 1173501,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt27425164",
+    title: "War 2",
+    overview: "RAW agent Kabir returns to confront a relentless global operative in a high-stakes espionage thriller spanning continents.",
+    poster: "https://image.tmdb.org/t/p/w500/pKIRUTnwY3YYU9urSdsuobdcliP.jpg",
+    backdrop: "https://image.tmdb.org/t/p/original/pKIRUTnwY3YYU9urSdsuobdcliP.jpg",
+    posterTheme: "thriller",
+    score: "7.8",
+    voteCount: 510,
+    year: "2025",
+    releaseDate: "2025-08-14",
+    runtime: 162,
+    seasons: null,
+    episodes: null,
+    genreIds: [28, 53],
+    genres: ["Action", "Thriller"],
+    language: "hi",
+    country: "IN",
+    popularity: 942,
+    directorIds: [125293],
+    contentRating: "UA",
+    directors: [{ id: 125293, name: "Ayan Mukerji" }],
+    cast: [
+      { id: 78749, name: "Hrithik Roshan", character: "Major Kabir Dhaliwal" },
+      { id: 148037, name: "N.T. Rama Rao Jr.", character: "Agent" },
+      { id: 1425251, name: "Kiara Advani", character: "Lead" }
+    ]
+  },
+  {
+    id: 1257960,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt31711040",
+    title: "Sikandar",
+    overview: "A fearless man rises against corrupt power brokers and injustice to protect his people in an explosive action drama.",
+    poster: "https://image.tmdb.org/t/p/w500/41s42CRXafa3OuRGvCtfYPEBmse.jpg",
+    backdrop: "https://image.tmdb.org/t/p/original/41s42CRXafa3OuRGvCtfYPEBmse.jpg",
+    posterTheme: "obsidian",
+    score: "7.2",
+    voteCount: 430,
+    year: "2025",
+    releaseDate: "2025-03-30",
+    runtime: 150,
+    seasons: null,
+    episodes: null,
+    genreIds: [28, 18],
+    genres: ["Action", "Drama"],
+    language: "hi",
+    country: "IN",
+    popularity: 912,
+    directorIds: [148422],
+    contentRating: "UA",
+    directors: [{ id: 148422, name: "A. R. Murugadoss" }],
+    cast: [
+      { id: 42802, name: "Salman Khan", character: "Sikandar" },
+      { id: 1752056, name: "Rashmika Mandanna", character: "Lead" }
+    ]
+  },
+  {
+    id: 1291608,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt33014583",
+    title: "Dhurandhar",
+    overview: "An elite intelligence thriller inspired by covert real-world operations, pitting fearless Indian operatives against a ruthless terror network.",
+    poster: "",
+    backdrop: "",
+    posterTheme: "noir",
+    score: "8.1",
+    voteCount: 390,
+    year: "2025",
+    releaseDate: "2025-12-05",
+    runtime: 168,
+    seasons: null,
+    episodes: null,
+    genreIds: [28, 53, 18],
+    genres: ["Action", "Thriller", "Drama"],
+    language: "hi",
+    country: "IN",
+    popularity: 904,
+    directorIds: [2194022],
+    contentRating: "UA",
+    directors: [{ id: 2194022, name: "Aditya Dhar" }],
+    cast: [
+      { id: 52972, name: "Ranveer Singh", character: "Lead Operative" },
+      { id: 85881, name: "Sanjay Dutt", character: "Commander" },
+      { id: 85519, name: "R. Madhavan", character: "Chief" }
+    ]
+  },
+  {
+    id: 1196943,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt27922706",
+    title: "Chhaava",
+    overview: "The stirring historical epic chronicling the courage, sacrifice, and indomitable spirit of Chhatrapati Sambhaji Maharaj.",
+    poster: "",
+    backdrop: "",
+    posterTheme: "cosmic",
+    score: "8.2",
+    voteCount: 520,
+    year: "2025",
+    releaseDate: "2025-02-14",
+    runtime: 161,
+    seasons: null,
+    episodes: null,
+    genreIds: [28, 36, 18],
+    genres: ["Action", "History", "Drama"],
+    language: "hi",
+    country: "IN",
+    popularity: 928,
+    directorIds: [1202863],
+    contentRating: "UA",
+    directors: [{ id: 1202863, name: "Laxman Utekar" }],
+    cast: [
+      { id: 1383047, name: "Vicky Kaushal", character: "Chhatrapati Sambhaji Maharaj" },
+      { id: 1752056, name: "Rashmika Mandanna", character: "Yesubai" }
+    ]
+  },
+  {
+    id: 19404,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt0112870",
+    title: "Dilwale Dulhania Le Jayenge",
+    overview: "Raj and Simran meet during a trip across Europe and fall deeply in love, setting off an unforgettable journey to win her traditional father\u2019s blessing.",
+    poster: "https://image.tmdb.org/t/p/w500/lfRkUr7DYdHldAqi3PwdQGBRBPM.jpg",
+    backdrop: "https://image.tmdb.org/t/p/original/lfRkUr7DYdHldAqi3PwdQGBRBPM.jpg",
+    posterTheme: "obsidian",
+    score: "8.6",
+    voteCount: 4400,
+    year: "1995",
+    releaseDate: "1995-10-20",
+    runtime: 190,
+    seasons: null,
+    episodes: null,
+    genreIds: [35, 18, 10749],
+    genres: ["Comedy", "Drama", "Romance"],
+    language: "hi",
+    country: "IN",
+    popularity: 888,
+    directorIds: [82866],
+    contentRating: "U",
+    directors: [{ id: 82866, name: "Aditya Chopra" }],
+    cast: [
+      { id: 35742, name: "Shah Rukh Khan", character: "Raj Malhotra" },
+      { id: 55061, name: "Kajol", character: "Simran Singh" }
+    ]
+  },
+  {
+    id: 12259,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt0073707",
+    title: "Sholay",
+    overview: "Two charismatic outlaws, Jai and Veeru, are hired by a retired police officer to capture the ruthless bandit Gabbar Singh in Ramgarh.",
+    poster: "https://image.tmdb.org/t/p/w500/ya9bwgqA4eNl5bQ9QqS0jcmRoBS.jpg",
+    backdrop: "https://image.tmdb.org/t/p/original/ya9bwgqA4eNl5bQ9QqS0jcmRoBS.jpg",
+    posterTheme: "noir",
+    score: "8.3",
+    voteCount: 1650,
+    year: "1975",
+    releaseDate: "1975-08-15",
+    runtime: 204,
+    seasons: null,
+    episodes: null,
+    genreIds: [28, 12, 18],
+    genres: ["Action", "Adventure", "Drama"],
+    language: "hi",
+    country: "IN",
+    popularity: 865,
+    directorIds: [110023],
+    contentRating: "U",
+    directors: [{ id: 110023, name: "Ramesh Sippy" }],
+    cast: [
+      { id: 35780, name: "Amitabh Bachchan", character: "Jai" },
+      { id: 109134, name: "Dharmendra", character: "Veeru" },
+      { id: 110024, name: "Amjad Khan", character: "Gabbar Singh" }
+    ]
+  },
+  // Nepali Cinema Vault (Latest & Timeless Classics)
+  {
+    id: 1368894,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt32265120",
+    title: "Chhakka Panja 5",
+    overview: "Raja returns in another sharp satirical comedy-drama exposing social hypocrisy, bureaucracy, and everyday life across Nepal.",
+    poster: "",
+    backdrop: "/assets/cinema/hero_nepali_cinema.jpg",
+    posterTheme: "obsidian",
+    score: "7.4",
+    voteCount: 180,
+    year: "2024",
+    releaseDate: "2024-10-10",
+    runtime: 144,
+    seasons: null,
+    episodes: null,
+    genreIds: [35, 18],
+    genres: ["Comedy", "Drama"],
+    language: "ne",
+    country: "NP",
+    popularity: 810,
+    directorIds: [1672051],
+    contentRating: "U",
+    directors: [{ id: 1672051, name: "Deepa Shree Niraula" }],
+    cast: [
+      { id: 1672052, name: "Deepak Raj Giri", character: "Raja" },
+      { id: 1672053, name: "Kedar Ghimire", character: "Magne" }
+    ]
+  },
+  {
+    id: 1096377,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt26934236",
+    title: "Chhakka Panja 4",
+    overview: "When a fiery village politician crosses paths with media and justice, laughter meets biting satire in one of Nepal\u2019s biggest hits.",
+    poster: "",
+    backdrop: "/assets/cinema/hero_nepali_cinema.jpg",
+    posterTheme: "obsidian",
+    score: "7.3",
+    voteCount: 220,
+    year: "2023",
+    releaseDate: "2023-03-03",
+    runtime: 142,
+    seasons: null,
+    episodes: null,
+    genreIds: [35, 18],
+    genres: ["Comedy", "Drama"],
+    language: "ne",
+    country: "NP",
+    popularity: 790,
+    directorIds: [1672054],
+    contentRating: "U",
+    directors: [{ id: 1672054, name: "Hemraj BC" }],
+    cast: [
+      { id: 1672052, name: "Deepak Raj Giri", character: "Raja" },
+      { id: 1672055, name: "Benisha Hamal", character: "Lead" }
+    ]
+  },
+  {
+    id: 542007,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt8977958",
+    title: "Chhakka Panja 3",
+    overview: "A spirited teacher fights to reform her village\u2019s struggling public school system alongside a band of eccentric friends.",
+    poster: "",
+    backdrop: "/assets/cinema/hero_nepali_cinema.jpg",
+    posterTheme: "obsidian",
+    score: "7.2",
+    voteCount: 260,
+    year: "2018",
+    releaseDate: "2018-10-10",
+    runtime: 145,
+    seasons: null,
+    episodes: null,
+    genreIds: [35, 18],
+    genres: ["Comedy", "Drama"],
+    language: "ne",
+    country: "NP",
+    popularity: 760,
+    directorIds: [1672051],
+    contentRating: "U",
+    directors: [{ id: 1672051, name: "Deepa Shree Niraula" }],
+    cast: [
+      { id: 1672052, name: "Deepak Raj Giri", character: "Raja" },
+      { id: 1672056, name: "Deepika Prasain", character: "Teacher" }
+    ]
+  },
+  {
+    id: 412212,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt5893106",
+    title: "Seto Surya (White Sun)",
+    overview: "After the sudden death of his father, anti-regime partisan Chandra returns to his remote Himalayan village where old family wounds resurface.",
+    poster: "",
+    backdrop: "/assets/cinema/hero_nepali_cinema.jpg",
+    posterTheme: "cosmic",
+    score: "7.5",
+    voteCount: 195,
+    year: "2016",
+    releaseDate: "2016-12-09",
+    runtime: 89,
+    seasons: null,
+    episodes: null,
+    genreIds: [18],
+    genres: ["Drama"],
+    language: "ne",
+    country: "NP",
+    popularity: 745,
+    directorIds: [1521983],
+    contentRating: "PG-13",
+    directors: [{ id: 1521983, name: "Deepak Rauniyar" }],
+    cast: [
+      { id: 1521984, name: "Dayahang Rai", character: "Chandra" },
+      { id: 1521985, name: "Asha Magrati", character: "Durga" }
+    ]
+  },
+  {
+    id: 372355,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt4984122",
+    title: "Kalo Pothi (The Black Hen)",
+    overview: "During a fragile ceasefire in Nepal\u2019s civil war, two inseparable young friends set out across the mountains to find their missing prized hen.",
+    poster: "",
+    backdrop: "/assets/cinema/hero_nepali_cinema.jpg",
+    posterTheme: "noir",
+    score: "7.6",
+    voteCount: 240,
+    year: "2015",
+    releaseDate: "2015-09-09",
+    runtime: 90,
+    seasons: null,
+    episodes: null,
+    genreIds: [18],
+    genres: ["Drama"],
+    language: "ne",
+    country: "NP",
+    popularity: 752,
+    directorIds: [1511101],
+    contentRating: "PG-13",
+    directors: [{ id: 1511101, name: "Min Bahadur Bham" }],
+    cast: [
+      { id: 1511102, name: "Khadka Raj Nepali", character: "Prakash" },
+      { id: 1511103, name: "Sukraj Rokaya", character: "Kiran" }
+    ]
+  },
+  {
+    id: 9000101,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt33088192",
+    title: "Purna Bahadur Ko Sarangi",
+    overview: "An unforgettable father-and-son masterpiece celebrating the sacrifices of a humble Gandharva sarangi musician determined to educate his only child.",
+    poster: "/assets/cinema/poster_sarangi_nepal.jpg",
+    backdrop: "/assets/cinema/hero_nepali_cinema.jpg",
+    posterTheme: "obsidian",
+    score: "8.7",
+    voteCount: 890,
+    year: "2024",
+    releaseDate: "2024-10-31",
+    runtime: 146,
+    seasons: null,
+    episodes: null,
+    genreIds: [18, 10402],
+    genres: ["Drama", "Music"],
+    language: "ne",
+    country: "NP",
+    popularity: 925,
+    directorIds: [9001001],
+    contentRating: "U",
+    directors: [{ id: 9001001, name: "Saroj Poudel" }],
+    cast: [
+      { id: 9002001, name: "Bijay Baral", character: "Purna Bahadur" },
+      { id: 9002002, name: "Prakash Saput", character: "Kamal" }
+    ]
+  },
+  {
+    id: 9000102,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt32281910",
+    title: "12 Gaun",
+    overview: "High-octane Nepali action blockbuster centering on a fearless warrior returning to liberate twelve villages from tyranny.",
+    poster: "",
+    backdrop: "/assets/cinema/hero_nepali_cinema.jpg",
+    posterTheme: "thriller",
+    score: "7.8",
+    voteCount: 410,
+    year: "2024",
+    releaseDate: "2024-10-10",
+    runtime: 138,
+    seasons: null,
+    episodes: null,
+    genreIds: [28, 18],
+    genres: ["Action", "Drama"],
+    language: "ne",
+    country: "NP",
+    popularity: 830,
+    directorIds: [9001002],
+    contentRating: "UA",
+    directors: [{ id: 9001002, name: "Biraj Bhatta" }],
+    cast: [
+      { id: 9002003, name: "Biraj Bhatta", character: "Lead" },
+      { id: 9002004, name: "Samir Bhatta", character: "Warrior" }
+    ]
+  },
+  {
+    id: 9000103,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt27456910",
+    title: "Jaari",
+    overview: "Rooted in the vibrant Limbu traditions of eastern Nepal, a proud husband and strong-willed wife confront love, ego, and custom.",
+    poster: "/assets/cinema/poster_sarangi_nepal.jpg",
+    backdrop: "/assets/cinema/hero_nepali_cinema.jpg",
+    posterTheme: "obsidian",
+    score: "8.4",
+    voteCount: 620,
+    year: "2023",
+    releaseDate: "2023-04-14",
+    runtime: 129,
+    seasons: null,
+    episodes: null,
+    genreIds: [18, 10749],
+    genres: ["Drama", "Romance"],
+    language: "ne",
+    country: "NP",
+    popularity: 865,
+    directorIds: [9001003],
+    contentRating: "U",
+    directors: [{ id: 9001003, name: "Upendra Subba" }],
+    cast: [
+      { id: 1521984, name: "Dayahang Rai", character: "Namsang" },
+      { id: 9002005, name: "Miruna Magar", character: "Hangma" }
+    ]
+  },
+  {
+    id: 9000104,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt9742390",
+    title: "Bulbul",
+    overview: "An intimate portrait of a fiercely resilient woman driving a tempo through Kathmandu while raising her child and longing for her missing husband.",
+    poster: "",
+    backdrop: "/assets/cinema/hero_nepali_cinema.jpg",
+    posterTheme: "noir",
+    score: "8.0",
+    voteCount: 310,
+    year: "2019",
+    releaseDate: "2019-02-15",
+    runtime: 108,
+    seasons: null,
+    episodes: null,
+    genreIds: [18],
+    genres: ["Drama"],
+    language: "ne",
+    country: "NP",
+    popularity: 775,
+    directorIds: [9001004],
+    contentRating: "PG-13",
+    directors: [{ id: 9001004, name: "Binod Paudel" }],
+    cast: [{ id: 9002006, name: "Swastima Khadka", character: "Ranakala" }]
+  },
+  {
+    id: 9000105,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt8144862",
+    title: "Shatru Gate",
+    overview: "Generations clash in hilarious chaos when a mischievous neighbor plots to stop two sweethearts from marrying.",
+    poster: "",
+    backdrop: "/assets/cinema/hero_nepali_cinema.jpg",
+    posterTheme: "obsidian",
+    score: "7.5",
+    voteCount: 280,
+    year: "2018",
+    releaseDate: "2018-03-23",
+    runtime: 136,
+    seasons: null,
+    episodes: null,
+    genreIds: [35, 18],
+    genres: ["Comedy", "Drama"],
+    language: "ne",
+    country: "NP",
+    popularity: 740,
+    directorIds: [9001005],
+    contentRating: "U",
+    directors: [{ id: 9001005, name: "Pradip Bhattarai" }],
+    cast: [
+      { id: 9002007, name: "Madan Krishna Shrestha", character: "Elder" },
+      { id: 9002008, name: "Hari Bansha Acharya", character: "Gopal" }
+    ]
+  },
+  {
+    id: 9000106,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt5364632",
+    title: "Pashupati Prasad",
+    overview: "After losing his family in the 2015 earthquake, a sincere young man travels to Kathmandu determined to honor his parents\u2019 debts with dignity.",
+    poster: "",
+    backdrop: "/assets/cinema/hero_nepali_cinema.jpg",
+    posterTheme: "noir",
+    score: "8.6",
+    voteCount: 540,
+    year: "2016",
+    releaseDate: "2016-01-29",
+    runtime: 122,
+    seasons: null,
+    episodes: null,
+    genreIds: [18],
+    genres: ["Drama"],
+    language: "ne",
+    country: "NP",
+    popularity: 855,
+    directorIds: [9001006],
+    contentRating: "PG-13",
+    directors: [{ id: 9001006, name: "Dipendra K. Khanal" }],
+    cast: [
+      { id: 9002009, name: "Khagendra Lamichhane", character: "Pashupati" },
+      { id: 9002010, name: "Bipin Karki", character: "Bhasme Don" }
+    ]
+  },
+  {
+    id: 9000107,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt3652794",
+    title: "Kabaddi",
+    overview: "Set in breathtaking Mustang, a hopelessly devoted bachelor tries to win over his cousin Maiya before a charming rival sweeps her off her feet.",
+    poster: "/assets/cinema/poster_sarangi_nepal.jpg",
+    backdrop: "/assets/cinema/hero_nepali_cinema.jpg",
+    posterTheme: "cosmic",
+    score: "8.1",
+    voteCount: 490,
+    year: "2014",
+    releaseDate: "2014-04-25",
+    runtime: 123,
+    seasons: null,
+    episodes: null,
+    genreIds: [35, 10749, 18],
+    genres: ["Comedy", "Romance", "Drama"],
+    language: "ne",
+    country: "NP",
+    popularity: 825,
+    directorIds: [9001007],
+    contentRating: "U",
+    directors: [{ id: 9001007, name: "Ram Babu Gurung" }],
+    cast: [
+      { id: 1521984, name: "Dayahang Rai", character: "Kaji" },
+      { id: 9002011, name: "Rishma Gurung", character: "Maiya" }
+    ]
+  },
+  {
+    id: 9000108,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt2171950",
+    title: "Loot",
+    overview: "Four desperate friends are recruited by the enigmatic Haku Kale to pull off an audacious Kathmandu bank heist that reshaped modern Nepali cinema.",
+    poster: "",
+    backdrop: "/assets/cinema/hero_nepali_cinema.jpg",
+    posterTheme: "thriller",
+    score: "8.3",
+    voteCount: 610,
+    year: "2012",
+    releaseDate: "2012-01-13",
+    runtime: 138,
+    seasons: null,
+    episodes: null,
+    genreIds: [80, 53, 28],
+    genres: ["Crime", "Thriller", "Action"],
+    language: "ne",
+    country: "NP",
+    popularity: 840,
+    directorIds: [9001008],
+    contentRating: "A",
+    directors: [{ id: 9001008, name: "Nischal Basnet" }],
+    cast: [
+      { id: 9002012, name: "Saugat Malla", character: "Haku Kale" },
+      { id: 1521984, name: "Dayahang Rai", character: "Gofle" }
+    ]
+  },
+  {
+    id: 9000109,
+    mediaType: "movie",
+    category: "movie",
+    platforms: ["netflix", "prime", "allmovies"],
+    imdbId: "tt1450206",
+    title: "A Mero Hajur",
+    overview: "A beloved Nepali romantic classic tracing young love, devotion, and family honor across Kathmandu and scenic hillside towns.",
+    poster: "",
+    backdrop: "/assets/cinema/hero_nepali_cinema.jpg",
+    posterTheme: "obsidian",
+    score: "7.4",
+    voteCount: 190,
+    year: "2002",
+    releaseDate: "2002-05-10",
+    runtime: 148,
+    seasons: null,
+    episodes: null,
+    genreIds: [10749, 18],
+    genres: ["Romance", "Drama"],
+    language: "ne",
+    country: "NP",
+    popularity: 715,
+    directorIds: [9001009],
+    contentRating: "U",
+    directors: [{ id: 9001009, name: "Shiva Regmi" }],
+    cast: [
+      { id: 9002013, name: "Shree Krishna Shrestha", character: "Lead" },
+      { id: 9002014, name: "Jharana Thapa", character: "Lead" }
     ]
   },
   // Hindi Web Series
@@ -3754,6 +5392,12 @@ for (const extra of EXTRA_PLATFORM_SEEDS) {
     BASE_SEEDS_MAP.set(k, extra);
   }
 }
+for (const world of WORLD_CINEMA_SEEDS) {
+  const k = `${world.mediaType}:${world.id}`;
+  if (!BASE_SEEDS_MAP.has(k)) {
+    BASE_SEEDS_MAP.set(k, world);
+  }
+}
 var ALL_COMBINED_SEEDS = Array.from(BASE_SEEDS_MAP.values());
 function stripToSummary(seed) {
   const {
@@ -4045,12 +5689,12 @@ function getHeroVaultItems(kidsOnly = false, platform = "netflix") {
     return [127532, 1429, 85937, 95479, 209867, 114410].map((id) => ALL_COMBINED_SEEDS.find((s) => s.id === id)).filter((s) => Boolean(s)).map(stripToSummary);
   }
   if (platform === "prime") {
-    return [1003596, 76479, 106379, 84105, 93352, 108978, 693134].map((id) => ALL_COMBINED_SEEDS.find((s) => s.id === id)).filter((s) => Boolean(s)).map(stripToSummary);
+    return [969681, 1003596, 76479, 106379, 84105, 93352, 108978, 693134].map((id) => ALL_COMBINED_SEEDS.find((s) => s.id === id)).filter((s) => Boolean(s)).map(stripToSummary);
   }
   if (kidsOnly) {
     return ALL_COMBINED_SEEDS.filter((item) => item.isKids).slice(0, 6).map(stripToSummary);
   }
-  return [1003596, 66732, 93405, 872906, 693134, 94605, 157336].map((id) => ALL_COMBINED_SEEDS.find((s) => s.id === id)).filter((s) => Boolean(s)).map(stripToSummary);
+  return [656908, 1145110, 969681, 1003596, 93405, 71446, 693134, 9000101, 872906, 157336].map((id) => ALL_COMBINED_SEEDS.find((s) => s.id === id)).filter((s) => Boolean(s)).map(stripToSummary);
 }
 function getVaultDetail(id, mediaType) {
   const found = ALL_COMBINED_SEEDS.find((item) => item.id === id && (!mediaType || item.mediaType === mediaType)) || ALL_COMBINED_SEEDS.find((item) => item.id === id);
@@ -4096,10 +5740,10 @@ function queryVaultDiscover(params) {
   let items = ALL_COMBINED_SEEDS.filter((item) => {
     if (!isAllowedOnPlatform(item, platformParam, kidsOnly)) return false;
     if (curatedSlug === "netflix-exclusives") {
-      return item.id === 1003596 || NETFLIX_EXCLUSIVE_IDS.has(item.id) || item.exclusiveOn === "netflix";
+      return item.id === 969681 || item.id === 1003596 || NETFLIX_EXCLUSIVE_IDS.has(item.id) || item.exclusiveOn === "netflix";
     }
     if (curatedSlug === "prime-originals" || curatedSlug === "prime-top-series") {
-      return item.id === 1003596 || (PRIME_EXCLUSIVE_IDS.has(item.id) || item.exclusiveOn === "prime") && (curatedSlug !== "prime-top-series" || item.mediaType === "tv");
+      return item.id === 969681 || item.id === 1003596 || (PRIME_EXCLUSIVE_IDS.has(item.id) || item.exclusiveOn === "prime") && (curatedSlug !== "prime-top-series" || item.mediaType === "tv");
     }
     if (curatedSlug === "prime-hindi-thrillers") {
       return item.language === "hi" && item.mediaType === "tv" && !NETFLIX_EXCLUSIVE_IDS.has(item.id);
@@ -5150,6 +6794,7 @@ var CURATED_TMDB_IDS = {
     { id: 95557, type: "tv" }
   ],
   "netflix-exclusives": [
+    { id: 969681, type: "movie" },
     { id: 1003596, type: "movie" },
     { id: 66732, type: "tv" },
     { id: 93405, type: "tv" },
@@ -5165,6 +6810,7 @@ var CURATED_TMDB_IDS = {
     { id: 725201, type: "movie" }
   ],
   "prime-top-series": [
+    { id: 969681, type: "movie" },
     { id: 1003596, type: "movie" },
     { id: 76479, type: "tv" },
     { id: 106379, type: "tv" },
@@ -5178,6 +6824,7 @@ var CURATED_TMDB_IDS = {
     { id: 73375, type: "tv" }
   ],
   "prime-originals": [
+    { id: 969681, type: "movie" },
     { id: 1003596, type: "movie" },
     { id: 76479, type: "tv" },
     { id: 106379, type: "tv" },
@@ -5265,6 +6912,7 @@ var CURATED_TMDB_IDS = {
     { id: 46738, type: "movie" }
   ],
   "marvel-mcu": [
+    { id: 969681, type: "movie" },
     { id: 1003596, type: "movie" },
     { id: 299534, type: "movie" },
     { id: 299536, type: "movie" },
@@ -5295,6 +6943,7 @@ var CURATED_TMDB_IDS = {
     { id: 92749, type: "tv" }
   ],
   "blockbuster-hits": [
+    { id: 969681, type: "movie" },
     { id: 1003596, type: "movie" },
     { id: 299534, type: "movie" },
     { id: 299536, type: "movie" },
@@ -5437,7 +7086,7 @@ function normalizePlatformQuery(val) {
   if (val === "prime" || val === "crunchyroll" || val === "netflix" || val === "sports" || val === "worldchannels" || val === "allmovies") {
     return val;
   }
-  return "netflix";
+  return "allmovies";
 }
 async function resolveDiscoverPayload(params) {
   const type = params.get("type");
@@ -5540,9 +7189,10 @@ async function resolveDiscoverPayload(params) {
       let list = filterIfKids(data.results.map((item) => mapTmdbItem(item, media)).filter(Boolean));
       const curatedSlugParam2 = params.get("curatedSlug") || "";
       if (!kidsOnly && page === 1 && media === "movie" && platform !== "crunchyroll" && (!language || language === "all" || language === "en") && (!curatedSlugParam2 || curatedSlugParam2 === "popular-movies" || curatedSlugParam2 === "action-thrillers" || curatedSlugParam2 === "scifi-fantasy-movies" || curatedSlugParam2 === "marvel-mcu" || curatedSlugParam2 === "blockbuster-hits")) {
-        const doomsday = getAllVaultItems().find((v) => v.id === 1003596);
-        if (doomsday && !list.some((item) => item.id === 1003596)) {
-          list = [doomsday, ...list];
+        const vault = getAllVaultItems();
+        const featured = [969681, 1003596].map((id) => vault.find((v) => v.id === id)).filter((v) => Boolean(v && !list.some((item) => item.id === v.id)));
+        if (featured.length > 0) {
+          list = [...featured, ...list];
         }
       }
       return {
@@ -5648,9 +7298,10 @@ async function resolveDiscoverPayload(params) {
       }
     }
     if (!kidsOnly && page === 1 && media === "movie" && platform !== "crunchyroll" && (!language || language === "all" || language === "en") && (curatedSlugParam === "popular-movies" || curatedSlugParam === "action-thrillers" || curatedSlugParam === "scifi-fantasy-movies" || useTrending)) {
-      const doomsday = getAllVaultItems().find((v) => v.id === 1003596);
-      if (doomsday && !list.some((item) => item.id === 1003596)) {
-        list = [doomsday, ...list];
+      const vault = getAllVaultItems();
+      const featured = [969681, 1003596].map((id) => vault.find((v) => v.id === id)).filter((v) => Boolean(v && !list.some((item) => item.id === v.id)));
+      if (featured.length > 0) {
+        list = [...featured, ...list];
       }
     }
     if (list.length > 0) {
@@ -5784,24 +7435,59 @@ function createApiRouter() {
     const payload = await resolveDiscoverPayload(params);
     return res.json(payload);
   });
-  async function getCuratedMoviePool() {
-    const poolCacheKey = "allmovies:curated-pool:v2";
+  const WORLD_LANG_CODES = {
+    hindi: "hi",
+    hi: "hi",
+    nepali: "ne",
+    ne: "ne",
+    english: "en",
+    en: "en",
+    korean: "ko",
+    ko: "ko",
+    japanese: "ja",
+    ja: "ja",
+    spanish: "es",
+    es: "es",
+    french: "fr",
+    fr: "fr",
+    german: "de",
+    de: "de",
+    chinese: "zh",
+    zh: "zh",
+    turkish: "tr",
+    tr: "tr",
+    italian: "it",
+    it: "it",
+    portuguese: "pt",
+    pt: "pt",
+    arabic: "ar",
+    ar: "ar",
+    russian: "ru",
+    ru: "ru",
+    thai: "th",
+    th: "th",
+    indonesian: "id",
+    id: "id"
+  };
+  async function getCuratedMediaPool() {
+    const poolCacheKey = "allmedia:curated-pool:v4";
     const cachedPool = getCached(poolCacheKey);
     if (cachedPool) return cachedPool;
     const vaultMap = /* @__PURE__ */ new Map();
     for (const item of getAllVaultItems()) {
-      if (item.mediaType === "movie") vaultMap.set(item.id, item);
+      vaultMap.set(`${item.mediaType}:${item.id}`, item);
     }
     const missingEntries = [];
-    const seenIds = new Set(vaultMap.keys());
+    const seenKeys = new Set(vaultMap.keys());
     for (const list of Object.values(CURATED_TMDB_IDS)) {
       for (const entry of list) {
-        if (entry.type !== "movie" || seenIds.has(entry.id)) continue;
-        seenIds.add(entry.id);
+        const key = `${entry.type}:${entry.id}`;
+        if (seenKeys.has(key)) continue;
+        seenKeys.add(key);
         missingEntries.push(entry);
       }
     }
-    const hydrated = missingEntries.length > 0 ? await hydrateCuratedList(missingEntries.slice(0, 48)) : [];
+    const hydrated = missingEntries.length > 0 ? await hydrateCuratedList(missingEntries.slice(0, 60)) : [];
     const pool = [...vaultMap.values(), ...hydrated];
     for (const item of pool) {
       rememberLiveSummary(item);
@@ -5812,25 +7498,31 @@ function createApiRouter() {
   router.get("/movies/all-az", async (req, res) => {
     const letterRaw = String(req.query.letter || "ALL").trim().toUpperCase();
     const letter = letterRaw === "0-9" || letterRaw === "#" ? "0-9" : /^[A-Z]$/.test(letterRaw) ? letterRaw : "ALL";
+    const typeRaw = String(req.query.type || "all").trim().toLowerCase();
+    const mediaFilter = typeRaw === "movie" || typeRaw === "tv" ? typeRaw : "all";
     const genreRaw = String(req.query.genre || "").trim().toLowerCase();
+    const eraRaw = String(req.query.era || "").trim().toLowerCase();
     const sortRaw = String(req.query.sort || "popular").trim().toLowerCase();
     const sort = sortRaw === "az" || sortRaw === "za" || sortRaw === "newest" || sortRaw === "rating" ? sortRaw : "popular";
     const q = String(req.query.q || "").trim();
     const page = Math.max(1, Math.min(250, Number(req.query.page || 1)));
-    const cacheKey = `allmovies:az:v2:${letter}:${genreRaw}:${sort}:${q.toLowerCase()}:p${page}`;
+    const cacheKey = `allmedia:az:v4:${mediaFilter}:${letter}:${genreRaw}:${eraRaw}:${sort}:${q.toLowerCase()}:p${page}`;
     const cached = getCached(cacheKey);
     if (cached) {
       return res.json(cached);
     }
-    const vaultMovies = await getCuratedMoviePool();
+    const vaultMedia = await getCuratedMediaPool();
+    const vaultKeySet = new Set(vaultMedia.map((v) => `${v.mediaType}:${v.id}`));
     const mcuIds = new Set(CURATED_TMDB_IDS["marvel-mcu"].map((e) => e.id));
     const seen = /* @__PURE__ */ new Set();
     const collected = [];
     const pushUnique = (item) => {
-      if (!item || item.mediaType !== "movie") return;
-      if (!item.poster && !item.backdrop) return;
-      if (seen.has(item.id)) return;
-      seen.add(item.id);
+      if (!item) return;
+      if (mediaFilter !== "all" && item.mediaType !== mediaFilter) return;
+      const key = `${item.mediaType}:${item.id}`;
+      if (!item.poster && !item.backdrop && !vaultKeySet.has(key)) return;
+      if (seen.has(key)) return;
+      seen.add(key);
       rememberLiveSummary(item);
       collected.push(item);
     };
@@ -5841,18 +7533,36 @@ function createApiRouter() {
       if (letter === "0-9") return /^[0-9]/.test(clean);
       return clean.startsWith(letter);
     };
+    const matchesEra = (item) => {
+      if (!eraRaw || eraRaw === "all") return true;
+      const yr = Number(item.year || 0);
+      if (!yr) return false;
+      if (eraRaw === "2024-2026" || eraRaw === "latest") return yr >= 2024;
+      if (eraRaw === "2010-2023" || eraRaw === "2010s") return yr >= 2010 && yr <= 2023;
+      if (eraRaw === "2000-2009" || eraRaw === "2000s") return yr >= 2e3 && yr <= 2009;
+      if (eraRaw === "classic") return yr < 2e3;
+      return true;
+    };
     const matchesGenre = (item) => {
+      if (mediaFilter !== "all" && item.mediaType !== mediaFilter) return false;
+      if (!matchesEra(item)) return false;
       if (!genreRaw || genreRaw === "all") return true;
-      if (genreRaw === "hindi") return item.language === "hi" || item.country === "IN";
-      if (genreRaw === "south") {
-        return ["ta", "te", "ml", "kn"].includes(item.language);
+      if (genreRaw === "world") {
+        return !["en", "hi", "ne"].includes(item.language);
       }
-      if (genreRaw === "korean") return item.language === "ko" || item.country === "KR";
+      if (genreRaw === "hindi" || genreRaw === "hi") {
+        return item.language === "hi" || item.country === "IN" && !["ta", "te", "ml", "kn"].includes(item.language);
+      }
+      if (genreRaw === "nepali" || genreRaw === "ne") return item.language === "ne" || item.country === "NP";
+      if (genreRaw === "south") return ["ta", "te", "ml", "kn"].includes(item.language);
       if (genreRaw === "anime") {
         return item.category === "anime" || item.genreIds.includes(16) && (item.language === "ja" || item.country === "JP");
       }
+      if (WORLD_LANG_CODES[genreRaw]) {
+        return item.language === WORLD_LANG_CODES[genreRaw];
+      }
       if (genreRaw === "marvel") {
-        return Boolean(item.companyIds?.includes(420)) || mcuIds.has(item.id) || /\b(avengers|spider-man|iron man|thor|captain america|deadpool|doctor strange|guardians|black panther|ant-man|x-men|venom|wolverine)\b/i.test(
+        return Boolean(item.companyIds?.includes(420)) || mcuIds.has(item.id) || /\b(avengers|spider-man|iron man|thor|captain america|deadpool|doctor strange|guardians|black panther|ant-man|x-men|venom|wolverine|loki|wandavision|daredevil)\b/i.test(
           item.title
         );
       }
@@ -5869,143 +7579,147 @@ function createApiRouter() {
       }
       return true;
     };
+    const targetTypes = mediaFilter === "movie" ? ["movie"] : mediaFilter === "tv" ? ["tv"] : ["movie", "tv"];
     const buildFilteredDiscoverPaths = (pg) => {
-      const bingrSort = sort === "newest" ? "primary_release_date.desc" : sort === "rating" ? "vote_average.desc" : sort === "az" ? "original_title.asc" : sort === "za" ? "original_title.desc" : "popularity.desc";
-      if (genreRaw === "south") {
-        const langs = ["ta", "te", "ml"];
-        return langs.map((lng) => ({
-          path: `/discover/movie?page=${pg}&sort_by=${bingrSort}&with_original_language=${lng}`,
-          forceLang: lng
-        }));
-      }
-      if (genreRaw === "hindi") {
-        return [
-          {
-            path: `/discover/movie?page=${pg}&sort_by=${bingrSort}&with_original_language=hi`,
-            forceLang: "hi"
+      const specs = [];
+      for (const kind of targetTypes) {
+        const isTv = kind === "tv";
+        const bingrSort = sort === "newest" ? isTv ? "first_air_date.desc" : "primary_release_date.desc" : sort === "rating" ? "vote_average.desc" : sort === "az" ? isTv ? "name.asc" : "original_title.asc" : sort === "za" ? isTv ? "name.desc" : "original_title.desc" : "popularity.desc";
+        if (genreRaw === "south") {
+          for (const lng of ["ta", "te", "ml"]) {
+            specs.push({
+              path: `/discover/${kind}?page=${pg}&sort_by=${bingrSort}&with_original_language=${lng}`,
+              kind,
+              forceLang: lng
+            });
           }
-        ];
-      }
-      if (genreRaw === "korean") {
-        return [
-          {
-            path: `/discover/movie?page=${pg}&sort_by=${bingrSort}&with_original_language=ko`,
-            forceLang: "ko"
+        } else if (genreRaw === "world") {
+          for (const lng of ["ko", "ja", "es", "fr", "de", "tr", "zh"]) {
+            specs.push({
+              path: `/discover/${kind}?page=${pg}&sort_by=${bingrSort}&with_original_language=${lng}`,
+              kind,
+              forceLang: lng
+            });
           }
-        ];
-      }
-      if (genreRaw === "anime") {
-        return [
-          {
-            path: `/discover/movie?page=${pg}&sort_by=${bingrSort}&with_genres=16&with_original_language=ja`,
+        } else if (genreRaw === "anime") {
+          specs.push({
+            path: `/discover/${kind}?page=${pg}&sort_by=${bingrSort}&with_genres=16&with_original_language=ja`,
+            kind,
             forceLang: "ja",
             forceGenre: 16
-          }
-        ];
-      }
-      if (genreRaw === "marvel") {
-        return [
-          {
-            path: `/discover/movie?page=${pg}&sort_by=${bingrSort}&with_genres=28,878`,
+          });
+        } else if (WORLD_LANG_CODES[genreRaw]) {
+          const lng = WORLD_LANG_CODES[genreRaw];
+          specs.push({
+            path: `/discover/${kind}?page=${pg}&sort_by=${bingrSort}&with_original_language=${lng}`,
+            kind,
+            forceLang: lng
+          });
+        } else if (genreRaw === "marvel") {
+          specs.push({
+            path: `/discover/${kind}?page=${pg}&sort_by=${bingrSort}&with_genres=28,878`,
+            kind,
             forceGenre: 28
-          }
-        ];
-      }
-      if (genreRaw === "kids") {
-        return [
-          {
-            path: `/discover/movie?page=${pg}&sort_by=${bingrSort}&with_genres=16,10751`,
+          });
+        } else if (genreRaw === "kids") {
+          specs.push({
+            path: `/discover/${kind}?page=${pg}&sort_by=${bingrSort}&with_genres=16,10751`,
+            kind,
             forceGenre: 10751
-          }
-        ];
-      }
-      if (genreRaw === "latest") {
-        return [
-          {
-            path: `/discover/movie?page=${pg}&sort_by=primary_release_date.desc`
-          }
-        ];
-      }
-      if (genreRaw === "top") {
-        return [
-          {
-            path: `/discover/movie?page=${pg}&sort_by=vote_average.desc&vote_count.gte=800`
-          }
-        ];
-      }
-      if (Number(genreRaw) > 0) {
-        return [
-          {
-            path: `/discover/movie?page=${pg}&sort_by=${bingrSort}&with_genres=${genreRaw}`,
+          });
+        } else if (genreRaw === "latest") {
+          specs.push({
+            path: `/discover/${kind}?page=${pg}&sort_by=${isTv ? "first_air_date.desc" : "primary_release_date.desc"}`,
+            kind
+          });
+        } else if (genreRaw === "top") {
+          specs.push({
+            path: `/discover/${kind}?page=${pg}&sort_by=vote_average.desc&vote_count.gte=400`,
+            kind
+          });
+        } else if (Number(genreRaw) > 0) {
+          specs.push({
+            path: `/discover/${kind}?page=${pg}&sort_by=${bingrSort}&with_genres=${genreRaw}`,
+            kind,
             forceGenre: Number(genreRaw)
-          }
-        ];
+          });
+        } else {
+          specs.push({
+            path: `/discover/${kind}?page=${pg}&sort_by=${bingrSort}`,
+            kind
+          });
+        }
       }
-      return [{ path: `/discover/movie?page=${pg}&sort_by=${bingrSort}` }];
+      return specs;
     };
     if (page === 1) {
-      for (const m of vaultMovies) {
+      for (const item of vaultMedia) {
         if (q) {
           const ql = q.toLowerCase();
-          if (!m.title.toLowerCase().includes(ql) && !m.genres.some((g) => g.toLowerCase().includes(ql)) && !m.year.includes(ql)) {
+          if (!item.title.toLowerCase().includes(ql) && !item.genres.some((g) => g.toLowerCase().includes(ql)) && !item.year.includes(ql) && item.language.toLowerCase() !== ql) {
             continue;
           }
         }
-        if (matchesLetter(m.title) && matchesGenre(m)) {
-          pushUnique(m);
+        if (matchesLetter(item.title) && matchesGenre(item)) {
+          pushUnique(item);
         }
       }
     }
     const apiKey = getTmdbApiKey();
     if (q) {
       if (apiKey) {
+        const searchEndpoint = mediaFilter === "movie" ? "/search/movie" : mediaFilter === "tv" ? "/search/tv" : "/search/multi";
         const tmdbSearch = await fetchTmdbJson(
-          "/search/movie",
+          searchEndpoint,
           new URLSearchParams({ query: q, include_adult: "false", language: "en-US", page: String(page) })
         );
         for (const raw of tmdbSearch?.results || []) {
-          const mapped = mapTmdbItem(raw, "movie");
+          if (raw.media_type === "person") continue;
+          const kind = raw.media_type === "tv" || mediaFilter === "tv" || !raw.title && raw.name ? "tv" : "movie";
+          const mapped = mapTmdbItem(raw, kind);
           if (mapped && matchesGenre(mapped)) pushUnique(mapped);
         }
       }
       const bingrSearch = await fetchBingrJson(`/search?q=${encodeURIComponent(q)}&page=${page}`);
       for (const raw of bingrSearch?.results || []) {
-        if (raw.type && raw.type !== "movie") continue;
-        const mapped = mapTmdbItem(raw, "movie");
+        const rawKind = String(raw.media_type || raw.type || "").toLowerCase();
+        if (rawKind === "person") continue;
+        const kind = rawKind === "tv" || rawKind === "series" || rawKind === "show" || !raw.title && raw.name ? "tv" : "movie";
+        const mapped = mapTmdbItem(raw, kind);
         if (mapped && matchesGenre(mapped)) pushUnique(mapped);
       }
     } else if (letter !== "ALL") {
       const lower = letter.toLowerCase();
       const letterSearchPairs = {
-        A: ["avengers", "avatar", "alien", "american", "animal"],
-        B: ["batman", "black", "blade", "bad", "bahubali"],
-        C: ["captain", "crazy", "city", "conjuring", "car"],
-        D: ["dark", "deadpool", "dune", "doctor", "dangal"],
-        E: ["everything", "edge", "evil", "eternals", "escape"],
-        F: ["fast", "fight", "frozen", "furiosa", "fall"],
-        G: ["guardians", "godfather", "ghost", "gladiator", "gadar"],
-        H: ["harry", "hunger", "house", "heat", "her"],
-        I: ["inception", "iron", "interstellar", "inside", "it"],
-        J: ["john", "joker", "jurassic", "jumanji", "jawan"],
-        K: ["kill", "kung", "kingsman", "kalki", "kgf"],
-        L: ["lord", "logan", "lion", "leo", "love"],
-        M: ["matrix", "mission", "mad", "man", "moon"],
-        N: ["no", "night", "now", "new", "naruto"],
-        O: ["oppenheimer", "ocean", "oldboy", "one", "out"],
-        P: ["parasite", "pirates", "pulp", "pushpa", "pathaan"],
-        Q: ["quiet", "quantum", "queen", "quick", "quest"],
-        R: ["resident", "rebel", "red", "rocky", "rrr"],
-        S: ["spider", "star", "super", "shutter", "salaar"],
-        T: ["titanic", "terminator", "top", "thor", "transformer"],
-        U: ["uncharted", "underworld", "up", "unbroken", "usual"],
-        V: ["venom", "v", "vikram", "vice", "van"],
-        W: ["wick", "wonder", "wolf", "world", "war"],
-        X: ["x-men", "x", "xxx", "xanadu"],
-        Y: ["your", "yesterday", "yes", "yellow", "young"],
-        Z: ["zootopia", "zombieland", "zodiac", "zero", "zorro"]
+        A: ["avengers", "attack", "arcane", "alice", "animal"],
+        B: ["breaking", "batman", "black", "bad", "bahubali"],
+        C: ["chhakka", "chhaava", "city", "crash", "chainsaw"],
+        D: ["dark", "deadpool", "dune", "demon", "dangal"],
+        E: ["elite", "everything", "ertu\u011Frul", "evil", "eternals"],
+        F: ["fallout", "family", "farzi", "frieren", "frozen"],
+        G: ["godzilla", "gomorrah", "gladiator", "guardians", "ghost"],
+        H: ["house", "hunter", "harry", "hunger", "her"],
+        I: ["inception", "interstellar", "ip", "intouchables", "invincible"],
+        J: ["jaari", "jawan", "jujutsu", "jailer", "john"],
+        K: ["king", "kingdom", "kalki", "kgf", "kantara"],
+        L: ["lupin", "leo", "loot", "last", "lord"],
+        M: ["money", "mirzapur", "manjummel", "miracle", "matrix"],
+        N: ["narcos", "naruto", "night", "new", "no"],
+        O: ["one", "oldboy", "oppenheimer", "ong", "ocean"],
+        P: ["purna", "parasite", "pushpa", "panchayat", "paatal"],
+        Q: ["quiet", "queen", "quantum", "quest"],
+        R: ["ramayana", "reacher", "raid", "rrr", "roma"],
+        S: ["spider", "squid", "shogun", "stranger", "sholay"],
+        T: ["train", "tumbbad", "titanic", "terminator", "thor"],
+        U: ["uncharted", "underworld", "up", "usual"],
+        V: ["vincenzo", "vikram", "vinland", "venom"],
+        W: ["wednesday", "war", "wick", "wandering", "wonder"],
+        X: ["x-men", "xxx", "x"],
+        Y: ["your", "yesterday", "young"],
+        Z: ["zootopia", "zodiac", "zero", "zorro"]
       };
       const stems = letterSearchPairs[letter] || [`${lower}a`, `${lower}e`, `${lower}i`];
-      const searchTokens = letter === "0-9" ? ["1917", "2012", "300", "21", "10"] : page === 1 ? stems : [stems[(page - 1) % stems.length]];
+      const searchTokens = letter === "0-9" ? ["1899", "1917", "3", "300", "12"] : page === 1 ? stems : [stems[(page - 1) % stems.length]];
       const taggedFetches = [];
       if (apiKey && letter !== "0-9") {
         const tp = new URLSearchParams({
@@ -6014,7 +7728,9 @@ function createApiRouter() {
           language: "en-US",
           page: String(page)
         });
-        taggedFetches.push({ promise: fetchTmdbJson("/search/movie", tp) });
+        for (const kind of targetTypes) {
+          taggedFetches.push({ promise: fetchTmdbJson(`/search/${kind}`, tp), kind });
+        }
       }
       for (const tok of searchTokens) {
         taggedFetches.push({
@@ -6023,17 +7739,11 @@ function createApiRouter() {
           )
         });
       }
-      if (page <= 4) {
-        for (const reqSpec of buildFilteredDiscoverPaths(page * 2 - 1)) {
+      if (page <= 3) {
+        for (const reqSpec of buildFilteredDiscoverPaths(page)) {
           taggedFetches.push({
             promise: fetchBingrJson(reqSpec.path),
-            forceLang: reqSpec.forceLang,
-            forceGenre: reqSpec.forceGenre
-          });
-        }
-        for (const reqSpec of buildFilteredDiscoverPaths(page * 2)) {
-          taggedFetches.push({
-            promise: fetchBingrJson(reqSpec.path),
+            kind: reqSpec.kind,
             forceLang: reqSpec.forceLang,
             forceGenre: reqSpec.forceGenre
           });
@@ -6045,9 +7755,10 @@ function createApiRouter() {
         if (r.status !== "fulfilled" || !r.value?.results) return;
         const meta = taggedFetches[idx];
         for (const raw of r.value.results) {
-          if (raw.media_type && raw.media_type !== "movie") continue;
-          if (raw.type && raw.type !== "movie") continue;
-          const mapped = mapTmdbItem(raw, "movie");
+          const rawKind = String(raw.media_type || raw.type || "").toLowerCase();
+          if (rawKind === "person") continue;
+          const kind = meta?.kind || (rawKind === "tv" || rawKind === "series" || rawKind === "show" || !raw.title && raw.name ? "tv" : "movie");
+          const mapped = mapTmdbItem(raw, kind);
           if (!mapped) continue;
           if (meta?.forceLang && (!mapped.language || mapped.language === "en")) {
             mapped.language = meta.forceLang;
@@ -6063,69 +7774,74 @@ function createApiRouter() {
           }
         }
       });
-      if (collected.length < 16) {
+      if (collected.length < 18) {
         for (const sec of secondaryMatches) {
-          if (collected.length >= 28) break;
+          if (collected.length >= 30) break;
           pushUnique(sec);
         }
       }
     } else {
-      const pA = page * 2 - 1;
-      const pB = page * 2;
       const taggedCalls = [];
-      for (const spec of [...buildFilteredDiscoverPaths(pA), ...buildFilteredDiscoverPaths(pB)]) {
+      for (const spec of buildFilteredDiscoverPaths(page)) {
         taggedCalls.push({
           promise: fetchBingrJson(spec.path),
+          kind: spec.kind,
           forceLang: spec.forceLang,
           forceGenre: spec.forceGenre
         });
       }
       if (page === 1 && sort === "popular" && (!genreRaw || genreRaw === "all")) {
-        taggedCalls.push({ promise: fetchBingrJson("/trending/movie") });
-        taggedCalls.push({
-          promise: fetchBingrJson("/discover/movie?page=1&sort_by=popularity.desc&with_original_language=hi"),
-          forceLang: "hi"
-        });
-        taggedCalls.push({
-          promise: fetchBingrJson("/discover/movie?page=1&sort_by=popularity.desc&with_original_language=ko"),
-          forceLang: "ko"
-        });
-        taggedCalls.push({
-          promise: fetchBingrJson("/discover/movie?page=1&sort_by=popularity.desc&with_original_language=ta"),
-          forceLang: "ta"
-        });
-        taggedCalls.push({
-          promise: fetchBingrJson("/discover/movie?page=1&sort_by=popularity.desc&with_genres=16&with_original_language=ja"),
-          forceLang: "ja",
-          forceGenre: 16
-        });
+        if (mediaFilter !== "tv") {
+          taggedCalls.push({ promise: fetchBingrJson("/trending/movie"), kind: "movie" });
+        }
+        if (mediaFilter !== "movie") {
+          taggedCalls.push({ promise: fetchBingrJson("/trending/tv"), kind: "tv" });
+        }
+        const worldSweep = ["hi", "ne", "ko", "ja", "es", "fr", "de", "tr", "zh", "ta"];
+        for (const lng of worldSweep) {
+          taggedCalls.push({
+            promise: fetchBingrJson(
+              `/discover/${mediaFilter === "tv" ? "tv" : "movie"}?page=1&sort_by=popularity.desc&with_original_language=${lng}`
+            ),
+            kind: mediaFilter === "tv" ? "tv" : "movie",
+            forceLang: lng
+          });
+        }
       }
       if (apiKey) {
-        const bingrSort = sort === "newest" ? "primary_release_date.desc" : sort === "rating" ? "vote_average.desc" : sort === "az" ? "title.asc" : sort === "za" ? "title.desc" : "popularity.desc";
-        const tp = new URLSearchParams({
-          language: "en-US",
-          include_adult: "false",
-          page: String(page),
-          sort_by: bingrSort
-        });
-        if (genreRaw === "hindi") tp.set("with_original_language", "hi");
-        else if (genreRaw === "korean") tp.set("with_original_language", "ko");
-        else if (genreRaw === "south") tp.set("with_original_language", "ta");
-        else if (genreRaw === "anime") {
-          tp.set("with_genres", "16");
-          tp.set("with_original_language", "ja");
-        } else if (genreRaw === "kids") tp.set("with_genres", "16,10751");
-        else if (Number(genreRaw) > 0) tp.set("with_genres", genreRaw);
-        taggedCalls.push({ promise: fetchTmdbJson("/discover/movie", tp) });
+        for (const kind of targetTypes) {
+          const isTv = kind === "tv";
+          const tmdbSort = sort === "newest" ? isTv ? "first_air_date.desc" : "primary_release_date.desc" : sort === "rating" ? "vote_average.desc" : sort === "az" ? isTv ? "name.asc" : "title.asc" : sort === "za" ? isTv ? "name.desc" : "title.desc" : "popularity.desc";
+          const tp = new URLSearchParams({
+            language: "en-US",
+            include_adult: "false",
+            page: String(page),
+            sort_by: tmdbSort
+          });
+          if (WORLD_LANG_CODES[genreRaw]) {
+            tp.set("with_original_language", WORLD_LANG_CODES[genreRaw]);
+          } else if (genreRaw === "south") {
+            tp.set("with_original_language", "ta");
+          } else if (genreRaw === "anime") {
+            tp.set("with_genres", "16");
+            tp.set("with_original_language", "ja");
+          } else if (genreRaw === "kids") {
+            tp.set("with_genres", "16,10751");
+          } else if (Number(genreRaw) > 0) {
+            tp.set("with_genres", genreRaw);
+          }
+          taggedCalls.push({ promise: fetchTmdbJson(`/discover/${kind}`, tp), kind });
+        }
       }
       const settled = await Promise.allSettled(taggedCalls.map((c) => c.promise));
       settled.forEach((r, idx) => {
         if (r.status !== "fulfilled" || !r.value?.results) return;
         const meta = taggedCalls[idx];
         for (const raw of r.value.results) {
-          if (raw.media_type && raw.media_type !== "movie") continue;
-          if (raw.type && raw.type !== "movie") continue;
-          const mapped = mapTmdbItem(raw, "movie");
+          const rawKind = String(raw.media_type || raw.type || "").toLowerCase();
+          if (rawKind === "person") continue;
+          const kind = meta?.kind || (rawKind === "tv" || rawKind === "series" || rawKind === "show" || !raw.title && raw.name ? "tv" : "movie");
+          const mapped = mapTmdbItem(raw, kind);
           if (!mapped) continue;
           if (meta?.forceLang && (!mapped.language || mapped.language === "en")) {
             mapped.language = meta.forceLang;
@@ -6151,7 +7867,7 @@ function createApiRouter() {
       page,
       hasMore: q ? collected.length >= 10 : page < 100 && collected.length > 0,
       totalLoaded: collected.length,
-      source: "all-movies-az-unified"
+      source: "all-world-media-v4"
     };
     setCached(cacheKey, payload, 15 * 60 * 1e3);
     return res.json(payload);

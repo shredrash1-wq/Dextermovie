@@ -72,6 +72,7 @@ const ALPHABET_KEYS: string[] = [
 const LANGUAGE_TABS: Array<{ id: string; label: string }> = [
   { id: '', label: 'All Languages' },
   { id: 'hindi', label: 'Hindi' },
+  { id: 'punjabi', label: 'Punjabi' },
   { id: 'nepali', label: 'Nepali' },
   { id: 'english', label: 'English' },
   { id: 'world', label: 'World' },
@@ -125,6 +126,7 @@ const LANG_LABELS: Record<string, string> = {
   te: 'Telugu',
   ml: 'Malayalam',
   kn: 'Kannada',
+  pa: 'Punjabi',
 };
 
 function formatLanguageLabel(lang?: string): string {
@@ -372,7 +374,7 @@ export default function AllMoviesPage({ onInspect }: AllMoviesPageProps) {
         .filter(
           (m) =>
             m.language === 'hi' ||
-            (m.country === 'IN' && !['ta', 'te', 'ml', 'kn'].includes(m.language)),
+            (m.country === 'IN' && !['ta', 'te', 'ml', 'kn', 'pa'].includes(m.language)),
         )
         .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
         .slice(0, 18),

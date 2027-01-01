@@ -30,6 +30,7 @@ const WORLD_TOPICS = [
   'Squid Game',
   'Money Heist',
   'Purna Bahadur Ko Sarangi',
+  'Puaada',
   'Mirzapur',
   'Solo Leveling',
   'Train to Busan',
@@ -61,6 +62,7 @@ function langLabelFor(lang?: string): string {
     te: 'Telugu',
     ml: 'Malayalam',
     kn: 'Kannada',
+    pa: 'Punjabi',
   };
   return (lang && map[lang]) || (lang ? lang.toUpperCase() : 'World');
 }

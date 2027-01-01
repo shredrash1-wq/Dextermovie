@@ -1757,6 +1757,8 @@ export function createApiRouter(): express.Router {
     th: 'th',
     indonesian: 'id',
     id: 'id',
+    punjabi: 'pa',
+    pa: 'pa',
   };
 
   async function getCuratedMediaPool(): Promise<MediaSummary[]> {
@@ -1870,7 +1872,7 @@ export function createApiRouter(): express.Router {
       if (genreRaw === 'hindi' || genreRaw === 'hi') {
         return (
           item.language === 'hi' ||
-          (item.country === 'IN' && !['ta', 'te', 'ml', 'kn'].includes(item.language))
+          (item.country === 'IN' && !['ta', 'te', 'ml', 'kn', 'pa'].includes(item.language))
         );
       }
       if (genreRaw === 'nepali' || genreRaw === 'ne') return item.language === 'ne' || item.country === 'NP';

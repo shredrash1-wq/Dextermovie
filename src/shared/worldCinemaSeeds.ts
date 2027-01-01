@@ -18,6 +18,9 @@ function worldSeed(input: {
   popularity?: number;
   poster?: string;
   backdrop?: string;
+  releaseDate?: string;
+  directors?: Array<{ id: number; name: string }>;
+  cast?: Array<{ id: number; name: string; character: string }>;
 }): VaultSeedItem {
   return {
     id: input.id,
@@ -33,7 +36,7 @@ function worldSeed(input: {
     score: input.score,
     voteCount: 2400,
     year: input.year,
-    releaseDate: `${input.year}-01-01`,
+    releaseDate: input.releaseDate || `${input.year}-01-01`,
     runtime: input.runtime ?? (input.mediaType === 'tv' ? 48 : 128),
     seasons: input.seasons ?? (input.mediaType === 'tv' ? 1 : null),
     episodes: input.episodes ?? (input.mediaType === 'tv' ? 10 : null),
@@ -43,8 +46,8 @@ function worldSeed(input: {
     country: input.country,
     popularity: input.popularity ?? 860,
     contentRating: input.mediaType === 'tv' ? 'TV-MA' : 'UA',
-    directors: [],
-    cast: [],
+    directors: input.directors || [],
+    cast: input.cast || [],
   };
 }
 
@@ -826,6 +829,34 @@ export const WORLD_CINEMA_SEEDS: VaultSeedItem[] = [
     genreIds: [28, 18, 53],
     runtime: 148,
     popularity: 894,
+  }),
+
+  // Punjabi (pa) — Movies
+  worldSeed({
+    id: 9000110,
+    mediaType: 'movie',
+    imdbId: 'tt11987442',
+    title: 'Puaada',
+    overview:
+      "Jaggi, a humble dairy farm owner in Punjab, and Raunak, an Air Force officer's daughter, are deeply in love and determined to marry—sparking a hilarious chain of misunderstandings and family chaos when their contrasting families finally meet.",
+    language: 'pa',
+    country: 'IN',
+    year: '2021',
+    releaseDate: '2021-08-12',
+    score: '5.8',
+    genres: ['Comedy', 'Romance', 'Drama'],
+    genreIds: [35, 10749, 18],
+    runtime: 130,
+    popularity: 895,
+    poster: '/assets/cinema/poster_puaada_2021.jpg',
+    backdrop: '/assets/cinema/hero_puaada_2021.jpg',
+    directors: [{ id: 9003001, name: 'Rupinder Chahal' }],
+    cast: [
+      { id: 9004001, name: 'Ammy Virk', character: 'Jaggi' },
+      { id: 9004002, name: 'Sonam Bajwa', character: 'Raunak' },
+      { id: 9004003, name: 'Hardeep Gill', character: "Raunak's Father" },
+      { id: 9004004, name: 'Anita Devgan', character: "Jaggi's Mother" },
+    ],
   }),
 
   // More Global English Series Hitmakers

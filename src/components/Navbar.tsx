@@ -280,6 +280,7 @@ export default function Navbar({ onInspect }: NavbarProps) {
                       te: 'Telugu',
                       ml: 'Malayalam',
                       kn: 'Kannada',
+                      pa: 'Punjabi',
                     };
                     const langLabel = langMap[item.language] || item.language.toUpperCase();
                     const kindLabel = item.mediaType === 'tv' ? 'Series' : 'Film';

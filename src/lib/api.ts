@@ -581,6 +581,8 @@ const CLIENT_LANG_CODES: Record<string, string> = {
   th: 'th',
   indonesian: 'id',
   id: 'id',
+  punjabi: 'pa',
+  pa: 'pa',
 };
 
 export async function fetchAllMoviesAZ(opts: {
@@ -662,7 +664,7 @@ export async function fetchAllMoviesAZ(opts: {
     if (genre === 'hindi' || genre === 'hi') {
       return (
         item.language === 'hi' ||
-        (item.country === 'IN' && !['ta', 'te', 'ml', 'kn'].includes(item.language))
+        (item.country === 'IN' && !['ta', 'te', 'ml', 'kn', 'pa'].includes(item.language))
       );
     }
     if (genre === 'nepali' || genre === 'ne') return item.language === 'ne' || item.country === 'NP';

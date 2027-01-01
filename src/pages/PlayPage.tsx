@@ -3,6 +3,7 @@ import {
   Bookmark,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
   Languages,
   Layers,
   RefreshCw,
@@ -10,6 +11,7 @@ import {
   Tv,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import CinemaDirectEmbed from '../components/CinemaDirectEmbed';
 import MediaCard from '../components/MediaCard';
 import { fetchTitleDetail, resolvePlayerSession } from '../lib/api';
 import { buildPlayUrl, navigateTo, useAppLocation } from '../lib/router';
@@ -22,7 +24,7 @@ import {
 } from '../lib/vaultStorage';
 import {
   buildProviderUrl,
-  getPlayerSandbox,
+  getDirectCinemaStreamId,
   normalizePlayerMediaType,
   normalizePlayerProvider,
   PLAYER_PROVIDERS,
@@ -55,6 +57,7 @@ export default function PlayPage({ platform, activeProfile, onInspect }: PlayPag
 
   const [subLang, setSubLang] = useState<string>(() => loc.params.get('lang') || 'en');
   const [detail, setDetail] = useState<MediaDetail | null>(null);
+  const [resolvedTmdbId, setResolvedTmdbId] = useState<number>(tmdbId);
   const [embedUrl, setEmbedUrl] = useState<string>(() =>
     buildProviderUrl({
       provider,
@@ -74,25 +77,69 @@ export default function PlayPage({ platform, activeProfile, onInspect }: PlayPag
   const fallbackYear = loc.params.get('year') || '';
   const fallbackPoster = loc.params.get('poster') || '';
   const fallbackScore = loc.params.get('score') || '8.0';
+  const directStreamId = mediaType === 'movie' ? getDirectCinemaStreamId(tmdbId) : null;
+
+  useEffect(() => {
+    setResolvedTmdbId(tmdbId);
+  }, [tmdbId]);
 
   useEffect(() => {
     return subscribeVaultUpdates(() => setTick((t) => t + 1));
   }, []);
 
   useEffect(() => {
-    // Keep embedUrl instantly synchronized when provider/tmdbId/season/episode/subLang changes
+    if (tmdbId < 9000000 || directStreamId) return;
+    const queryTitle = (detail?.title || loc.params.get('title') || '').trim();
+    if (!queryTitle || queryTitle === 'Dexterx Feature') return;
+    const targetYear = (detail?.year || loc.params.get('year') || '').trim();
+    const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const qNorm = norm(queryTitle);
+    let cancelled = false;
+
+    fetch(`https://api.bingr.one/api/search?q=${encodeURIComponent(queryTitle)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (cancelled || !payload || !Array.isArray(payload.results)) return;
+        const candidates = payload.results.filter((raw: any) => {
+          const id = Number(raw?.id);
+          if (!Number.isSafeInteger(id) || id <= 0 || id >= 9000000) return false;
+          const kind = String(raw?.media_type || raw?.type || 'movie').toLowerCase();
+          if (mediaType === 'tv' ? kind !== 'tv' : kind === 'tv' || kind === 'person') return false;
+          return true;
+        });
+        const best =
+          candidates.find((raw: any) => {
+            const t = norm(String(raw.title || raw.name || ''));
+            const y = String(raw.year || raw.release_date || raw.first_air_date || '').slice(0, 4);
+            return t === qNorm && (!targetYear || y === targetYear);
+          }) ||
+          candidates.find((raw: any) => norm(String(raw.title || raw.name || '')) === qNorm) ||
+          candidates[0];
+        if (best) {
+          setResolvedTmdbId(Number(best.id));
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [tmdbId, mediaType, detail?.title, detail?.year, loc.params]);
+
+  useEffect(() => {
+    // Keep embedUrl instantly synchronized when provider/resolvedTmdbId/season/episode/subLang changes
     setEmbedUrl(
       buildProviderUrl({
         provider,
         mediaType,
-        tmdbId,
+        tmdbId: resolvedTmdbId,
         season,
         episode,
         accentColor: 'f5a623',
         subtitleLang: subLang,
       }),
     );
-  }, [tmdbId, mediaType, provider, season, episode, subLang]);
+  }, [resolvedTmdbId, mediaType, provider, season, episode, subLang]);
 
   useEffect(() => {
     let cancelled = false;
@@ -118,9 +165,10 @@ export default function PlayPage({ platform, activeProfile, onInspect }: PlayPag
   }, [tmdbId, mediaType, isKids, platform, loc]);
 
   useEffect(() => {
+    if (directStreamId) return;
     let cancelled = false;
     resolvePlayerSession({
-      tmdbId,
+      tmdbId: resolvedTmdbId,
       mediaType,
       provider,
       season,
@@ -136,7 +184,7 @@ export default function PlayPage({ platform, activeProfile, onInspect }: PlayPag
     return () => {
       cancelled = true;
     };
-  }, [tmdbId, mediaType, provider, season, episode, platform]);
+  }, [resolvedTmdbId, mediaType, provider, season, episode, platform, directStreamId]);
 
   const title = detail?.title || fallbackTitle;
   const poster = detail?.poster || fallbackPoster;
@@ -212,6 +260,15 @@ export default function PlayPage({ platform, activeProfile, onInspect }: PlayPag
   const safeRecs = (detail?.recommendations || []).filter((r) =>
     isAllowedOnPlatform(r, platform, isKids),
   );
+  const isOuterFramed = (() => {
+    try {
+      return window.self !== window.top;
+    } catch {
+      return true;
+    }
+  })();
+  const isSandboxSensitiveProvider =
+    provider === 'vidfast' || provider === 'vidsrc-buzz' || provider === 'vidsrc-wtf';
 
   return (
     <div className="w-full px-4 pt-22 pb-10 sm:px-6 lg:px-12 bg-[var(--dx-bg)]">
@@ -312,23 +369,29 @@ export default function PlayPage({ platform, activeProfile, onInspect }: PlayPag
 
       <div className="overflow-hidden rounded-[4px] border border-white/15 bg-black shadow-2xl">
         <div className="aspect-video w-full bg-black">
-          {provider === 'bingr' ? (
+          {directStreamId ? (
+            <CinemaDirectEmbed
+              videoId={directStreamId}
+              title={title}
+              poster={backdrop || poster}
+              reloadNonce={reloadNonce}
+            />
+          ) : provider === 'bingr' ? (
             <DirectPlayerPage
-              key={`bingr-${tmdbId}-${mediaType}-${season}-${episode}-${reloadNonce}`}
-              tmdbId={tmdbId}
+              key={`bingr-${resolvedTmdbId}-${mediaType}-${season}-${episode}-${reloadNonce}`}
+              tmdbId={resolvedTmdbId}
               mediaType={mediaType}
               season={season}
               episode={episode}
             />
           ) : embedUrl ? (
             <iframe
-              key={`${embedUrl}-${reloadNonce}`}
+              key={`${provider}-${embedUrl}-${reloadNonce}`}
               src={embedUrl}
               title={`${title} Stream Player`}
               allowFullScreen
-              allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-              sandbox={getPlayerSandbox(provider)}
-              referrerPolicy="no-referrer"
+              allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write"
+              referrerPolicy="strict-origin-when-cross-origin"
               className="h-full w-full border-0"
             />
           ) : (
@@ -339,6 +402,17 @@ export default function PlayPage({ platform, activeProfile, onInspect }: PlayPag
         </div>
       </div>
 
+      {directStreamId ? (
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-white/10 bg-[var(--dx-surface)] p-4 sm:p-5">
+          <div className="flex items-center gap-2.5 text-sm font-semibold text-white">
+            <Server className="h-4 w-4 text-[#F5A623]" />
+            <span>Direct HD Server Active</span>
+          </div>
+          <span className="font-mono-num text-xs text-[#A8A196]">
+            Dexterx Cenima Internal Stream · Full Movie
+          </span>
+        </div>
+      ) : (
       <div className="mt-5 rounded-[4px] border border-white/10 bg-[var(--dx-surface)] p-4 sm:p-5">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex flex-wrap items-center gap-3">
@@ -354,6 +428,17 @@ export default function PlayPage({ platform, activeProfile, onInspect }: PlayPag
               <RefreshCw className="h-3 w-3" />
               <span>Try Next Server</span>
             </button>
+            {provider !== 'bingr' && embedUrl && (
+              <a
+                href={embedUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#F5A623]/40 bg-[#F5A623]/12 px-3 text-xs font-semibold text-[#F5A623] transition-colors hover:bg-[#F5A623] hover:text-[#0B0A0E]"
+              >
+                <ExternalLink className="h-3 w-3" />
+                <span>Open Without Sandbox</span>
+              </a>
+            )}
           </div>
 
           {mediaType === 'tv' && (
@@ -402,7 +487,24 @@ export default function PlayPage({ platform, activeProfile, onInspect }: PlayPag
             );
           })}
         </div>
+
+        {isOuterFramed && isSandboxSensitiveProvider && embedUrl && (
+          <p className="mt-3 rounded-[4px] border border-[#F5A623]/25 bg-[#F5A623]/10 px-3 py-2 text-xs text-[#F8F5EF]/85">
+            Running inside a sandboxed preview frame. If this mirror displays &ldquo;Sandbox not
+            allowed&rdquo;, click{' '}
+            <a
+              href={embedUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#F5A623] underline underline-offset-2 hover:text-[#FFB84D]"
+            >
+              Open Without Sandbox
+            </a>{' '}
+            to launch the movie directly, or switch to CineSrc.
+          </p>
+        )}
       </div>
+      )}
 
       {mediaType === 'tv' && (
         <div className="mt-6 rounded-[4px] border border-white/10 bg-[var(--dx-surface)] p-5">

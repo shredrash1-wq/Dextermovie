@@ -69,10 +69,17 @@ export function getPlayerProvider(value?: string | null): PlayerProvider {
   return PLAYER_PROVIDERS.find((p) => p.id === id) || PLAYER_PROVIDERS[0];
 }
 
-export function getPlayerSandbox(value?: string | null): string | undefined {
-  return getPlayerProvider(value).allowsAdvertisingNavigation
-    ? undefined
-    : 'allow-scripts allow-same-origin allow-presentation';
+export function getPlayerSandbox(_value?: string | null): string | undefined {
+  return undefined;
+}
+
+const DIRECT_CINEMA_STREAM_MAP: Record<number, string> = {
+  // Puaada (2021) — exclusive in-app direct stream
+  9000110: '1HFC09ULFM0',
+};
+
+export function getDirectCinemaStreamId(tmdbId: number): string | null {
+  return DIRECT_CINEMA_STREAM_MAP[tmdbId] || null;
 }
 
 export function buildProviderUrl(input: {
